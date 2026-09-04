@@ -1,4 +1,6 @@
-# Hybrid Hypergraph Modularity Optimization
+# EC-h-Louvain — Hybrid Hypergraph Community Detection
+
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Status](https://img.shields.io/badge/status-M.Sc.%20thesis%20research-8b5cf6?style=flat-square) ![License](https://img.shields.io/github/license/devarashs/EC-h-Louvain?style=flat-square)
 
 ## Overview
 
@@ -35,7 +37,7 @@ Instead of random initialization, we use the clusters obtained from embedding-ba
 
 ## Results and Analysis
 
-This section will be updated with experimental results and performance comparisons.
+The hybrid pipeline is evaluated against standalone EC-Louvain and H-Louvain on the datasets listed in [`DATASETS.md`](DATASETS.md), using hypergraph modularity and convergence time as the primary metrics. Result tables and plots are being finalised as part of the thesis write-up; the code in [`src/`](src) reproduces the comparison.
 
 ## References
 
