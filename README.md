@@ -1,6 +1,6 @@
 # EC-h-Louvain — Hybrid Hypergraph Community Detection
 
-![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![Status](https://img.shields.io/badge/status-M.Sc.%20thesis%20research-8b5cf6?style=flat-square) ![License](https://img.shields.io/github/license/devarashs/EC-h-Louvain?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![License](https://img.shields.io/github/license/devarashs/EC-h-Louvain?style=flat-square)
 
 ## Overview
 
