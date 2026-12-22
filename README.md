@@ -54,4 +54,6 @@ Background reading, not used by the code:
 
 ## License
 
-[MIT](LICENSE). The external h-louvain repository declares no licence, so its code is not included here.
+The code is under the [MIT licence](LICENSE). The datasets are not covered by it: the two school contact datasets, from the [SocioPatterns collaboration](http://www.sociopatterns.org), are licensed for non-commercial use only. See [`DATASETS.md`](DATASETS.md) for the terms, citations and acknowledgement.
+
+The external h-louvain repository declares no licence, so its code is not included here.
