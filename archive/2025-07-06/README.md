@@ -13,7 +13,7 @@ These results are preliminary and have known problems. Most importantly, the
 
 | Path | Content |
 |---|---|
-| `manifest.json` | Where every file and dataset comes from, with checksums, and how each CSV row was checked |
+| `manifest.json` | Where every file comes from, with checksums, and how each CSV row was checked |
 | `results/` | The six CSV files, unchanged |
 | `partitions/` | Partitions, as node to community |
 | `embeddings/` | Two senate-bills embeddings, needed to rebuild the graphs that the k-means scores used; converted from pickle to `.npz` with identical values |
@@ -23,9 +23,10 @@ already in git history.
 
 ## Datasets
 
-The datasets are not stored here. The tests download them from a fixed commit of
-the [h-louvain repository](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets),
-check their SHA-256, and keep them in `.cache/datasets`, which git ignores. They
+The datasets are not stored here. `src/scripts/download_dataset.py` downloads
+them from a fixed commit of the
+[h-louvain repository](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets),
+checks their SHA-256, and keeps them in `.cache/datasets`, which git ignores. They
 have their own terms; this repository's MIT licence covers its code only.
 
 - **contact-primary-school** comes from the

@@ -1,9 +1,0 @@
-# Direct dependencies of the golden tests. Pinned in requirements.txt; regenerate it with:
-#   uv pip compile --universal --python-version 3.12 tests/requirements.in -o tests/requirements.txt
-hypernetx
-matplotlib
-networkx
-numpy
-pytest
-python-louvain
-scikit-learn

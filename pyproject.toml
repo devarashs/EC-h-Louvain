@@ -1,0 +1,38 @@
+[project]
+name = "ec-h-louvain"
+version = "0.0.0"
+description = "Embedding-seeded community detection on hypergraphs"
+readme = "README.md"
+license = "MIT"
+requires-python = "==3.12.*"
+dependencies = [
+    "gensim>=4.4",
+    # The version that the h-louvain README asks for. 2.4.0 failed with pandas 3.
+    "hypernetx==2.3.5",
+    "kneed>=0.8.5",
+    # run-louvain.py and run-ec-louvain_node2vec.py call get_cmap, removed in 3.9.
+    "matplotlib>=3.8,<3.9",
+    "networkx>=3.2",
+    "node2vec>=0.5",
+    # node2vec 0.5 needs numpy 1.
+    "numpy>=1.26,<2",
+    # hypernetx 2.3.5 was only tested here with pandas 2.
+    "pandas>=2.2,<3",
+    "python-louvain==0.16",
+    "scikit-learn>=1.5",
+    "seaborn>=0.13",
+    "tqdm>=4.66",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[tool.uv]
+# The scripts run from src/ and are not installed as a package.
+package = false
+# matplotlib 3.8 prints many deprecation warnings with newer versions.
+constraint-dependencies = ["pyparsing<3.3"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

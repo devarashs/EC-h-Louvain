@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  golden:
+  tests:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -22,7 +22,7 @@ jobs:
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: .cache/datasets
-          key: datasets-${{ hashFiles('archive/2025-07-06/manifest.json') }}
-      - run: uv run --no-project --python 3.12 --with-requirements tests/requirements.txt pytest tests
+          key: datasets-${{ hashFiles('src/scripts/download_dataset.py') }}
+      - run: uv run --locked pytest --durations=5
         env:
           MPLBACKEND: Agg

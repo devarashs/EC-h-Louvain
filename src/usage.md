@@ -2,27 +2,48 @@
 
 This guide explains how to set up your environment and run the EC-h-Louvain pipeline.
 
-## 1. Create and Activate Conda Environment
+## 1. Install the Dependencies
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run this in the repository folder:
 
 ```bash
-conda create -n cde python=3.12.9
-conda activate cde
+uv sync
 ```
 
-## 2. Install Dependencies
+It creates a `.venv` with Python 3.12 and the exact versions from `uv.lock`. You can activate that environment, or put `uv run` in front of each command below, for example `uv run python -m scripts.hypergraph.generate_hypergraph`.
 
-Install required packages:
+Run every other command in this guide from the `src` folder.
+
+## 2. Get a Dataset
 
 ```bash
-pip install -r requirements.txt
+python -m scripts.download_dataset contact-primary-school
 ```
 
-## 3. Prepare the Dataset
+This downloads the dataset, checks it, saves it as `src/data/dataset.txt`, and prints its licence and the papers to cite. The other choices are `contact-high-school` and `senate-bills`.
 
-- The file `dataset.txt` is provided.
-- You may replace its contents with your own hyperedge dataset as needed.
+To use your own data, create `src/data/dataset.txt` yourself, with one hyperedge per line, as whole-number node IDs separated by commas.
+
+When you switch to another dataset, delete the whole `src/data` folder first. The scripts otherwise reuse clusters from the previous dataset.
+
+## 3. Get h-Louvain (Optional)
+
+Only the h-Louvain comparison in section 4.3 needs this. The [h-louvain](https://github.com/pawelwm/h-louvain) repository declares no licence, so its code is not included here. To fetch it yourself, at the commit the datasets also come from:
+
+```bash
+git clone https://github.com/pawelwm/h-louvain h-louvain
+git -C h-louvain checkout cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c
+```
 
 ## 4. Run the Pipeline
+
+To run every step in this section, in order (this needs [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell); on Windows you can use `powershell -ExecutionPolicy Bypass -File run-test.ps1`):
+
+```bash
+pwsh run-test.ps1
+```
+
+It skips h-Louvain if you did not fetch it. Each run appends rows to the CSV files in `src/results`.
 
 ### 4.1 Hyper2Vec Pipeline (Recommended for Hypergraphs)
 
@@ -70,7 +91,7 @@ python -m scripts.community-detection.run-ec-louvain_hyper2vec
 
 ### 4.3 Pure Algorithm Comparisons
 
-Execute the following scripts in order to run pure h-louvain on hyperedges:
+Execute the following script to run pure h-louvain on hyperedges (see section 3 first):
 
 ```bash
 python -m scripts.community-detection.run-h-louvain

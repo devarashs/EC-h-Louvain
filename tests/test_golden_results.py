@@ -21,7 +21,7 @@ import numpy as np
 import pytest
 from sklearn.neighbors import NearestNeighbors
 
-from dataset_files import dataset_path
+from scripts.download_dataset import dataset_path
 
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "src" / "scripts"
@@ -76,7 +76,7 @@ def csv_row(entry):
 def hypergraph(dataset):
     """The dict that generate_hypergraph.py pickles for the later steps."""
     script = load_script("hypergraph/generate_hypergraph.py")
-    hyperedges = script.load_hyperedges(dataset_path(dataset, MANIFEST["datasets"]))
+    hyperedges = script.load_hyperedges(dataset_path(dataset))
     return script.create_hypergraph(hyperedges).incidence_dict
 
 
@@ -222,7 +222,7 @@ def test_run_louvain_builds_the_same_graph_as_the_pipeline(build_graph):
     """run-louvain.py parses the dataset itself instead of using the pickle."""
     script = load_script("community-detection/run-louvain.py")
     for dataset in ("contact-primary-school", "contact-high-school"):
-        path = dataset_path(dataset, MANIFEST["datasets"])
+        path = dataset_path(dataset)
         own = script.hypergraph_to_graph(script.read_hyperedges(path))
         shared = build_graph({"graph": "two-section", "dataset": dataset})
         assert nx.utils.graphs_equal(own, shared)
