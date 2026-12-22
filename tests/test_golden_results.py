@@ -21,6 +21,8 @@ import numpy as np
 import pytest
 from sklearn.neighbors import NearestNeighbors
 
+from dataset_files import dataset_path
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "src" / "scripts"
 ARCHIVE = ROOT / "archive" / "2025-07-06"
@@ -38,6 +40,17 @@ SCORE_COLUMNS = {
     "pure_louvain_scores.csv": ["Modularity_qC"],
     "hLouvain_scores.csv": ["Modularity_qC"],
     "hyper2vec_ec_louvain_detailed.csv": ["graph_modularity", "hypergraph_modularity"],
+}
+
+# Same table as in the archive's README. Fixed here so that a row cannot quietly
+# be relabelled as "lost" to avoid rescoring it.
+EVIDENCE_COUNTS = {
+    "leaderboard.csv": {"own-output": 17, "same-score": 3, "lost": 11},
+    "louvain_scores.csv": {"own-output": 8, "same-score": 1, "lost": 3},
+    "partitions_scores.csv": {"own-output": 2, "lost": 4},
+    "pure_louvain_scores.csv": {"same-score": 2},
+    "hLouvain_scores.csv": {"lost": 2},
+    "hyper2vec_ec_louvain_detailed.csv": {"own-output": 9, "lost": 6},
 }
 
 
@@ -63,7 +76,7 @@ def csv_row(entry):
 def hypergraph(dataset):
     """The dict that generate_hypergraph.py pickles for the later steps."""
     script = load_script("hypergraph/generate_hypergraph.py")
-    hyperedges = script.load_hyperedges(ARCHIVE / "hyperedges" / f"{dataset}.txt")
+    hyperedges = script.load_hyperedges(dataset_path(dataset, MANIFEST["datasets"]))
     return script.create_hypergraph(hyperedges).incidence_dict
 
 
@@ -94,10 +107,8 @@ def build_graph(tmp_path_factory):
     def embedding_neighbours(path):
         # Same steps as main() in partition/*_kmeans_partition.py, which cannot
         # be called without also rerunning k-means and the plots.
-        with open(ARCHIVE / path, "rb") as f:
-            embeddings = pickle.load(f)
-        nodes = list(embeddings)
-        vectors = np.array([embeddings[node] for node in nodes])
+        with np.load(ARCHIVE / path, allow_pickle=False) as archive:
+            nodes, vectors = archive["nodes"].tolist(), archive["vectors"]
         _, indices = NearestNeighbors(n_neighbors=10).fit(vectors).kneighbors(vectors)
         graph = nx.Graph()
         graph.add_nodes_from(nodes)
@@ -138,6 +149,18 @@ def test_archived_file_is_the_original_git_blob(path):
     content = (ARCHIVE / path).read_bytes()
     blob = hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
     assert blob == MANIFEST["files"][path]["blob"]
+
+
+@pytest.mark.parametrize("path", MANIFEST["converted_files"])
+def test_converted_file_is_unchanged(path):
+    digest = hashlib.sha256((ARCHIVE / path).read_bytes()).hexdigest()
+    assert digest == MANIFEST["converted_files"][path]["sha256"]
+
+
+@pytest.mark.parametrize("name", EVIDENCE_COUNTS)
+def test_evidence_counts_are_as_documented(name):
+    counts = collections.Counter(e["evidence"] for e in SCORES if e["csv"] == name)
+    assert counts == EVIDENCE_COUNTS[name]
 
 
 def test_manifest_accounts_for_every_csv_row():
@@ -199,7 +222,7 @@ def test_run_louvain_builds_the_same_graph_as_the_pipeline(build_graph):
     """run-louvain.py parses the dataset itself instead of using the pickle."""
     script = load_script("community-detection/run-louvain.py")
     for dataset in ("contact-primary-school", "contact-high-school"):
-        path = ARCHIVE / "hyperedges" / f"{dataset}.txt"
+        path = dataset_path(dataset, MANIFEST["datasets"])
         own = script.hypergraph_to_graph(script.read_hyperedges(path))
         shared = build_graph({"graph": "two-section", "dataset": dataset})
         assert nx.utils.graphs_equal(own, shared)

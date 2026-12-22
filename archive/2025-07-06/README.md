@@ -13,14 +13,42 @@ These results are preliminary and have known problems. Most importantly, the
 
 | Path | Content |
 |---|---|
-| `manifest.json` | Source commit and git blob ID of every file, and how each CSV row was checked |
+| `manifest.json` | Where every file and dataset comes from, with checksums, and how each CSV row was checked |
 | `results/` | The six CSV files, unchanged |
-| `hyperedges/` | The three datasets, one hyperedge per line |
 | `partitions/` | Partitions, as node to community |
-| `embeddings/` | Two embeddings, needed to rebuild the graphs that the k-means scores used |
+| `embeddings/` | Two senate-bills embeddings, needed to rebuild the graphs that the k-means scores used; converted from pickle to `.npz` with identical values |
 
-Every file is byte-identical to a blob that was already in history, so the
-archive adds almost nothing to the size of a clone.
+Except for the embeddings, every file is byte-identical to a blob that was
+already in git history.
+
+## Datasets
+
+The datasets are not stored here. The tests download them from a fixed commit of
+the [h-louvain repository](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets),
+check their SHA-256, and keep them in `.cache/datasets`, which git ignores. They
+have their own terms; this repository's MIT licence covers its code only.
+
+- **contact-primary-school** comes from the
+  [SocioPatterns collaboration](http://www.sociopatterns.org) and is licensed
+  under [CC BY-NC-SA 3.0](http://creativecommons.org/licenses/by-nc-sa/3.0/)
+  ([source and terms](http://www.sociopatterns.org/datasets/primary-school-temporal-network-data/)).
+  Please cite Stehlé et al., *PLoS ONE* 6(8), e23176 (2011),
+  [doi:10.1371/journal.pone.0023176](https://doi.org/10.1371/journal.pone.0023176),
+  and Gemmetto, Barrat and Cattuto, *BMC Infectious Diseases* 14:695 (2014),
+  [doi:10.1186/s12879-014-0695-9](https://doi.org/10.1186/s12879-014-0695-9).
+- **contact-high-school** also comes from SocioPatterns, under the same licence
+  ([source and terms](http://www.sociopatterns.org/datasets/high-school-contact-and-friendship-networks/)).
+  Please cite Mastrandrea, Fournet and Barrat, *PLoS ONE* 10(9), e0136497 (2015),
+  [doi:10.1371/journal.pone.0136497](https://doi.org/10.1371/journal.pone.0136497).
+- **senate-bills** comes from
+  [Austin Benson's collection](https://www.cs.cornell.edu/~arb/data/senate-bills/),
+  which derived it from James Fowler's cosponsorship data. That page states no
+  licence and lists the papers to cite.
+
+We thank the SocioPatterns collaboration for the school contact data. The files
+used here are hypergraph versions prepared by
+[Chodrow, Veldt and Benson](https://doi.org/10.1126/sciadv.abh1303), not the
+original contact records.
 
 ## Graphs
 
@@ -46,7 +74,10 @@ archive adds almost nothing to the size of a clone.
   score, and the number of communities where the CSV has one, within 1e-12.
 - `same-score`: the run's partition was not saved, but a partition from a
   different run gives the same score within 1e-12. This shows that the score is
-  attainable on that graph, not that it was the partition the run found.
+  attainable on that graph, not that it was the partition the run found. For
+  DeepWalk on contact-high-school, the matching partition is not Louvain output
+  at all: it is a k-means clustering from 11 May 2025. The two unseeded Louvain
+  scores match partitions from seeded Louvain runs.
 - `lost`: no saved partition gives this score, so **it is unverified**. These are
   both h-Louvain rows, all contact-high-school rows except DeepWalk with
   `partition.json` and unseeded Louvain, and the k-means rows for

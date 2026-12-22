@@ -1,10 +1,13 @@
 {
+  "datasets": {
+    "base_url": "https://raw.githubusercontent.com/pawelwm/h-louvain/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets/",
+    "files": {
+      "contact-primary-school": {"file": "hyperedges-contact-primary-school.txt", "sha256": "b3aa6d27740665bcbd2b7c26ce82878be26a46e58b130112c22e37657eb22bae"},
+      "contact-high-school": {"file": "hyperedges-contact-high-school.txt", "sha256": "487d6f265f69706fd926cfbcfaea9eebafab8abc35e4fac574a72544118563b6"},
+      "senate-bills": {"file": "hyperedges-senate-bills.txt", "sha256": "cf45aa9f7dcf3c8bc4e41846f7ed805e8fc6eaa60d9e11dd6582f1dbef57c420"}
+    }
+  },
   "files": {
-    "embeddings/deepwalk_senate-bills.pickle": {"source": "e385110:src/data/vectors/deepwalk/deepwalk_embeddings.pickle", "blob": "84db09870ae84e25becfa87c0e4dd2d7de52be6a"},
-    "embeddings/node2vec_senate-bills.pickle": {"source": "e385110:src/data/vectors/node2vec/node2vec_embeddings.pickle", "blob": "6d4881db3582ea02730a420804166a8373fa4adf"},
-    "hyperedges/contact-high-school.txt": {"source": "4ba0167:src/data/dataset.txt", "blob": "7b4f6058323259b4a6d716b5a8c9ecd280b7f39c"},
-    "hyperedges/contact-primary-school.txt": {"source": "92c8693:src/data/dataset.txt", "blob": "4acd6f1d6b9cd3593dfafc0501e29fca6eea3432"},
-    "hyperedges/senate-bills.txt": {"source": "e385110:src/data/dataset.txt", "blob": "40a56f516a2a2b6a276b6039dee60c3fbc294638"},
     "partitions/ec_louvain_hyper2vec_result_partition_20250706_190917.json": {"source": "e385110:src/data/partitions/ec_louvain_hyper2vec_result_partition_20250706_190917.json", "blob": "0416cb7c604dffeff1319956daa5bbd2b08f2630"},
     "partitions/ec_louvain_hyper2vec_result_partition_20250706_190920.json": {"source": "e385110:src/data/partitions/ec_louvain_hyper2vec_result_partition_20250706_190920.json", "blob": "dec5d781be3f1f202fc6af10030eecdf25b802dc"},
     "partitions/ec_louvain_hyper2vec_result_partition_20250706_190922.json": {"source": "e385110:src/data/partitions/ec_louvain_hyper2vec_result_partition_20250706_190922.json", "blob": "6fec44a176940c664d3d261b61f9ff5f3cb20b8c"},
@@ -32,6 +35,10 @@
     "results/louvain_scores.csv": {"source": "19759b1:src/results/louvain_scores.csv", "blob": "fd299c732e7f9176df53089fac0ab13c9a322e06"},
     "results/partitions_scores.csv": {"source": "19759b1:src/results/partitions_scores.csv", "blob": "677657d905d4bb052403951e457e4fbfdcb5f1d8"},
     "results/pure_louvain_scores.csv": {"source": "19759b1:src/results/pure_louvain_scores.csv", "blob": "d7006ea7d0961954561e7e8b866cbf514ddda6e8"}
+  },
+  "converted_files": {
+    "embeddings/node2vec_senate-bills.npz": {"source": "e385110:src/data/vectors/node2vec/node2vec_embeddings.pickle", "source_blob": "6d4881db3582ea02730a420804166a8373fa4adf", "sha256": "5b5b6c026f613d8a95124df708641e751f3c00fbd0f188f597f960de30e0e101"},
+    "embeddings/deepwalk_senate-bills.npz": {"source": "e385110:src/data/vectors/deepwalk/deepwalk_embeddings.pickle", "source_blob": "84db09870ae84e25becfa87c0e4dd2d7de52be6a", "sha256": "8f288fef3293388c8e274ea50dffdef94531f870f1b7bcf32cc25233f65b4696"}
   },
   "scores": [
     {"csv": "louvain_scores.csv", "row": 1, "dataset": "contact-primary-school", "graph": "two-section", "evidence": "own-output", "partition": "partitions/ec_louvain_result_cluster_labels.npy_20250706_190514.json"},
@@ -63,8 +70,8 @@
     {"csv": "hyper2vec_ec_louvain_detailed.csv", "row": 15, "dataset": "contact-high-school", "graph": "two-section-weighted", "evidence": "lost"},
     {"csv": "partitions_scores.csv", "row": 1, "dataset": "contact-primary-school", "graph": "embedding-10nn", "evidence": "lost"},
     {"csv": "partitions_scores.csv", "row": 2, "dataset": "contact-primary-school", "graph": "embedding-10nn", "evidence": "lost"},
-    {"csv": "partitions_scores.csv", "row": 3, "dataset": "senate-bills", "graph": "embedding-10nn", "evidence": "own-output", "partition": "partitions/kmeans_node2vec_senate-bills.json", "embeddings": "embeddings/node2vec_senate-bills.pickle"},
-    {"csv": "partitions_scores.csv", "row": 4, "dataset": "senate-bills", "graph": "embedding-10nn", "evidence": "own-output", "partition": "partitions/kmeans_deepwalk_senate-bills.json", "embeddings": "embeddings/deepwalk_senate-bills.pickle"},
+    {"csv": "partitions_scores.csv", "row": 3, "dataset": "senate-bills", "graph": "embedding-10nn", "evidence": "own-output", "partition": "partitions/kmeans_node2vec_senate-bills.json", "embeddings": "embeddings/node2vec_senate-bills.npz"},
+    {"csv": "partitions_scores.csv", "row": 4, "dataset": "senate-bills", "graph": "embedding-10nn", "evidence": "own-output", "partition": "partitions/kmeans_deepwalk_senate-bills.json", "embeddings": "embeddings/deepwalk_senate-bills.npz"},
     {"csv": "partitions_scores.csv", "row": 5, "dataset": "contact-high-school", "graph": "embedding-10nn", "evidence": "lost"},
     {"csv": "partitions_scores.csv", "row": 6, "dataset": "contact-high-school", "graph": "embedding-10nn", "evidence": "lost"},
     {"csv": "pure_louvain_scores.csv", "row": 1, "dataset": "contact-primary-school", "graph": "two-section", "evidence": "same-score", "partition": "partitions/ec_louvain_result_partition.json_20250706_190514.json"},
