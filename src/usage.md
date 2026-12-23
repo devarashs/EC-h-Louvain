@@ -1,6 +1,6 @@
 # EC-h-Louvain Usage Guide
 
-This guide explains how to set up your environment and run the EC-h-Louvain pipeline.
+This guide explains how to set up your environment and run the scripts. What they do and do not implement is listed in the [README](../README.md).
 
 ## 1. Install the Dependencies
 
@@ -45,9 +45,11 @@ pwsh run-test.ps1
 
 It skips h-Louvain if you did not fetch it. Each run appends rows to the CSV files in `src/results`.
 
-### 4.1 Hyper2Vec Pipeline (Recommended for Hypergraphs)
+In all three pipelines, "EC-Louvain" is graph Louvain on the 2-section graph, started from the k-means clusters.
 
-**Why Hyper2Vec?** Unlike Node2Vec and DeepWalk which work on 2-section graphs and lose hypergraph structure, Hyper2Vec performs biased random walks directly on the hypergraph, preserving higher-order relationships and typically achieving better modularity.
+### 4.1 Hyper2Vec Pipeline
+
+Hyper2Vec walks on the hypergraph itself, while Node2Vec and DeepWalk walk on the 2-section graph. Its Louvain step also uses edge weights, which the other two do not, so its higher modularity values cannot be compared with theirs.
 
 Execute the following scripts in order to run **Hyper2Vec -> kmeans -> EC-Louvain**:
 
@@ -78,15 +80,6 @@ python -m scripts.hypergraph.generate_2_section_graph
 python -m scripts.vector.create_deepwalk_embeddings
 python -m scripts.partition.deepwalk_kmeans_partition
 python -m scripts.community-detection.run-ec-louvain_deepwalk
-```
-
-Execute the following scripts in order to run **Hyper2Vec -> kmeans -> EC-Louvain** (RECOMMENDED for hypergraphs):
-
-```bash
-python -m scripts.hypergraph.generate_hypergraph
-python -m scripts.vector.create_hyper2vec_embeddings
-python -m scripts.partition.hyper2vec_kmeans_partition
-python -m scripts.community-detection.run-ec-louvain_hyper2vec
 ```
 
 ### 4.3 Pure Algorithm Comparisons
