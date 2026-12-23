@@ -88,12 +88,10 @@ def run_seeded(method):
         now = files.timestamp()
         num_clusters = len(set(partition.values()))
         if method == "hyper2vec":
-            files.save_json(
-                partition, files.PARTITIONS / f"ec_louvain_hyper2vec_result_partition_{now}.json"
-            )
-            plots.draw_partition(
-                graph, partition, plot_folder / f"ec_louvain_hyper2vec_{now}.png", seed_name
-            )
+            # The seed's name keeps runs within the same second apart.
+            name = f"ec_louvain_hyper2vec_result_{seed_name}_{now}"
+            files.save_json(partition, files.PARTITIONS / f"{name}.json")
+            plots.draw_partition(graph, partition, plot_folder / f"{name}.png", seed_name)
             score = weighted_modularity(partition, hypergraph)
             algorithm = f"ec_louvain_hyper2vec_{seed_name}"
             # One column more than the other rows of the leaderboard have.
