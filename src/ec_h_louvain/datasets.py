@@ -7,6 +7,7 @@ a SHA-256 on each use. The golden tests use the same functions.
 
 import functools
 import hashlib
+import http.client
 import shutil
 import time
 import urllib.request
@@ -86,7 +87,8 @@ def _download(url):
         try:
             with urllib.request.urlopen(url, timeout=30) as response:
                 return response.read()
-        except OSError as error:
+        # An interrupted download raises an HTTPException, which is not an OSError.
+        except (OSError, http.client.HTTPException) as error:
             if attempt == ATTEMPTS:
                 raise DatasetError(
                     f"Could not download {url} after {ATTEMPTS} attempts: {error}. "
@@ -133,7 +135,7 @@ def install(source, output=files.DATASET):
     if output.is_file() and output.read_bytes() != source.read_bytes():
         raise DatasetError(
             f"{output} holds another dataset. Delete the whole folder {output.parent} "
-            "first: it may also hold clusters of that dataset, which the scripts would "
+            "first: it may also hold clusters of that dataset, which the steps would "
             "reuse for the new one."
         )
     output.parent.mkdir(parents=True, exist_ok=True)
