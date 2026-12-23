@@ -78,7 +78,7 @@ wheels = [
 [[package]]
 name = "ec-h-louvain"
 version = "0.0.0"
-source = { virtual = "." }
+source = { editable = "." }
 dependencies = [
     { name = "gensim" },
     { name = "hypernetx" },

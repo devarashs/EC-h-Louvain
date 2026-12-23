@@ -1,3 +1,7 @@
+[build-system]
+requires = ["uv_build>=0.11,<0.15"]
+build-backend = "uv_build"
+
 [project]
 name = "ec-h-louvain"
 version = "0.0.0"
@@ -10,7 +14,7 @@ dependencies = [
     # The version that the h-louvain README asks for. 2.4.0 failed with pandas 3.
     "hypernetx==2.3.5",
     "kneed>=0.8.5",
-    # run-louvain.py and run-ec-louvain_node2vec.py call get_cmap, removed in 3.9.
+    # Newer versions were not tested with hypernetx 2.3.5.
     "matplotlib>=3.8,<3.9",
     "networkx>=3.2",
     "node2vec>=0.5",
@@ -24,15 +28,15 @@ dependencies = [
     "tqdm>=4.66",
 ]
 
+[project.scripts]
+ec-h-louvain = "ec_h_louvain.cli:main"
+
 [dependency-groups]
 dev = ["pytest>=8"]
 
 [tool.uv]
-# The scripts run from src/ and are not installed as a package.
-package = false
 # matplotlib 3.8 prints many deprecation warnings with newer versions.
 constraint-dependencies = ["pyparsing<3.3"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
