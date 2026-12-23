@@ -35,7 +35,7 @@ The other files in [`src/results/`](src/results) come from single runs on 6 July
 - **Some seeds were wrong.** Several Hyper2Vec rows started from clusters computed for a different dataset, the `cluster_labels.npy` rows gave clusters to the wrong nodes, and Node2Vec used one cluster too many. The code no longer does this ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
 - **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting.
 
-A small check after the fixes gave the same picture: no seeded run beat the best of ten unseeded runs on the score that Louvain optimises. The full experiment is still to be done ([#7](https://github.com/devarashs/EC-h-Louvain/issues/7)).
+A small check after the fixes gave the same picture: none of the 19 embeddings kept in this repository's history led to a higher score than the best of 40 unseeded runs, on the score that Louvain optimises. The full experiment is still to be done ([#7](https://github.com/devarashs/EC-h-Louvain/issues/7)).
 
 ## Running it
 
