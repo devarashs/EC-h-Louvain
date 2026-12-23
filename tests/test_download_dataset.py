@@ -1,4 +1,6 @@
 import hashlib
+import threading
+from http.server import BaseHTTPRequestHandler, HTTPServer
 
 import pytest
 
@@ -50,3 +52,45 @@ def test_install_does_not_overwrite_another_dataset(tmp_path):
     with pytest.raises(download_dataset.DatasetError, match="holds another dataset"):
         download_dataset.install(second, output)
     assert output.read_bytes() == CONTENT
+
+
+@pytest.fixture
+def interrupted_server(monkeypatch):
+    """A server that closes the connection halfway through the first `failures` replies."""
+    monkeypatch.setattr(download_dataset.time, "sleep", lambda seconds: None)
+
+    class Handler(BaseHTTPRequestHandler):
+        def do_GET(self):
+            self.server.requests += 1
+            interrupt = self.server.requests <= self.server.failures
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(CONTENT)))
+            self.end_headers()
+            self.wfile.write(CONTENT[:3] if interrupt else CONTENT)
+
+        def log_message(self, *arguments):
+            pass
+
+    with HTTPServer(("127.0.0.1", 0), Handler) as server:
+        server.requests = 0
+        thread = threading.Thread(target=server.serve_forever)
+        thread.start()
+        yield server
+        server.shutdown()
+        thread.join()
+
+
+def test_interrupted_download_is_retried(tmp_path, interrupted_server):
+    interrupted_server.failures = 2
+    url = f"http://127.0.0.1:{interrupted_server.server_port}/toy.txt"
+    path = download_dataset.fetch("toy", url, SHA256, tmp_path)
+    assert path.read_bytes() == CONTENT
+    assert interrupted_server.requests == 3
+
+
+def test_download_that_is_always_interrupted_raises_a_clear_error(tmp_path, interrupted_server):
+    interrupted_server.failures = 100
+    url = f"http://127.0.0.1:{interrupted_server.server_port}/toy.txt"
+    with pytest.raises(download_dataset.DatasetError, match="Could not download"):
+        download_dataset.fetch("toy", url, SHA256, tmp_path)
+    assert interrupted_server.requests == download_dataset.ATTEMPTS

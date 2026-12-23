@@ -12,6 +12,7 @@ a SHA-256 on each use. The golden tests use the same functions.
 import argparse
 import functools
 import hashlib
+import http.client
 import shutil
 import sys
 import time
@@ -92,7 +93,8 @@ def _download(url):
         try:
             with urllib.request.urlopen(url, timeout=30) as response:
                 return response.read()
-        except OSError as error:
+        # An interrupted download raises an HTTPException, which is not an OSError.
+        except (OSError, http.client.HTTPException) as error:
             if attempt == ATTEMPTS:
                 raise DatasetError(
                     f"Could not download {url} after {ATTEMPTS} attempts: {error}. "

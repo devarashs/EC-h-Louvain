@@ -2,13 +2,21 @@
 
 import csv
 import json
+import os
 import random
 import shutil
 import subprocess
 from pathlib import Path
 
+from sklearn.metrics import adjusted_rand_score
+
 SRC = Path(__file__).resolve().parents[1] / "src"
 NODES = range(1, 41)
+GROUPS = {str(node): (node - 1) // 10 for node in NODES}
+
+# Python imports a module of this name on startup, also in the worker processes of
+# node2vec. Word2Vec trains in several threads, so runs still differ a little.
+SEED_EVERY_PROCESS = "import random, numpy\nrandom.seed(0)\nnumpy.random.seed(0)\n"
 
 
 def write_dataset(path):
@@ -34,6 +42,9 @@ def test_pipeline_runs_end_to_end(tmp_path):
         SRC, src, ignore=shutil.ignore_patterns("data", "results", "h-louvain", "__pycache__")
     )
     write_dataset(src / "data" / "dataset.txt")
+    seeds = tmp_path / "seeds"
+    seeds.mkdir()
+    (seeds / "sitecustomize.py").write_text(SEED_EVERY_PROCESS)
     run = subprocess.run(
         [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "run-test.ps1"],
         cwd=src,
@@ -43,6 +54,7 @@ def test_pipeline_runs_end_to_end(tmp_path):
         encoding="utf-8",
         errors="replace",
         timeout=600,
+        env=os.environ | {"PYTHONPATH": str(seeds), "PYTHONHASHSEED": "0"},
     )
     assert run.returncode == 0, run.stdout[-5000:]
     assert "Skipped: h-louvain" in run.stdout
@@ -61,13 +73,18 @@ def test_pipeline_runs_end_to_end(tmp_path):
     ], run.stdout[-5000:]
     for row in rows:
         assert int(row[2]) == len(NODES)
-        # The runs are not seeded. Good partitions score about 0.7 here.
         assert 0.4 < float(row[4]) < 0.8
 
     partitions = src / "data" / "partitions"
-    for name in (
-        "kmeans/partition.json",
-        "deepwalk_kmeans/partition.json",
-        "ec_louvain_hyper2vec_best_partition.json",
-    ):
-        assert set(json.loads((partitions / name).read_text())) == set(map(str, NODES))
+    best = json.loads((partitions / "ec_louvain_hyper2vec_best_partition.json").read_text())
+    assert set(best) == set(GROUPS)
+
+    # Louvain finds the groups even from bad clusters, so check the clusters
+    # themselves. The score is 1 for a perfect match and about 0 for chance.
+    for method in ("kmeans", "deepwalk_kmeans", "hyper2vec_kmeans"):
+        (path,) = (partitions / method).glob("*partition*.json")
+        clusters = json.loads(path.read_text())
+        assert set(clusters) == set(GROUPS)
+        score = adjusted_rand_score([GROUPS[n] for n in clusters], list(clusters.values()))
+        print(f"{method}: {score:.2f}")
+        assert score > 0.6, f"{method} does not find the groups"
