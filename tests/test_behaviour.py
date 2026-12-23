@@ -1,10 +1,11 @@
 """Pin what every pipeline step does today, on small fixed inputs.
 
-This includes known bugs: a change here should be a decision, not a surprise.
+A change here should be a decision, not a surprise.
 To accept a change, run the tests with UPDATE_SNAPSHOTS=1 and review the diff.
 """
 
 import csv
+import hashlib
 import json
 import os
 import pickle
@@ -47,6 +48,12 @@ def write_dataset(path):
     path.write_text("".join(",".join(map(str, h)) + "\n" for h in hyperedges))
 
 
+def mark(data, path):
+    """Say that a file was made from the current dataset, as the steps do."""
+    dataset = hashlib.sha256((data / "dataset.txt").read_bytes()).hexdigest()
+    path.with_name(f"{path.name}.dataset").write_text(dataset)
+
+
 def write_embeddings(data):
     """The same four groups as well separated points, in a shuffled node order."""
     nodes = list(range(1, 41))
@@ -65,28 +72,25 @@ def write_embeddings(data):
     for method in KMEANS_DIRS:
         folder = data / "vectors" / method
         folder.mkdir(parents=True)
-        (folder / f"{method}_embeddings.pickle").write_bytes(pickle.dumps(embeddings))
+        path = folder / f"{method}_embeddings.pickle"
+        path.write_bytes(pickle.dumps(embeddings))
+        mark(data, path)
 
 
 def write_seeds(data):
-    """k-means output, with leftovers from a dataset that shares half of the nodes."""
+    """k-means output, next to files that older versions left behind."""
     nodes = list(range(1, 41))
     random.Random(2).shuffle(nodes)
     labels = [(node - 1) // 10 for node in nodes]
-    own = {str(node): label for node, label in zip(nodes, labels)}
     foreign = {str(node): node % 3 + 1 for node in range(21, 61)}
-    for method in ("node2vec", "deepwalk"):
-        folder = data / "partitions" / KMEANS_DIRS[method]
+    for name in KMEANS_DIRS.values():
+        folder = data / "partitions" / name
         folder.mkdir(parents=True)
-        (folder / "partition.json").write_text(json.dumps(own))
-        (folder / "other_partition.json").write_text(json.dumps(foreign))
-        (folder / "cluster_summary.json").write_text('{"num_clusters": 4}')
+        path = folder / "partition.json"
+        path.write_text(json.dumps({str(node): label for node, label in zip(nodes, labels)}))
+        mark(data, path)
+        (folder / "hyper2vec_kmeans_partition_20250101_000000.json").write_text(json.dumps(foreign))
         np.save(folder / "cluster_labels.npy", np.array(labels, dtype=np.int32))
-    folder = data / "partitions" / KMEANS_DIRS["hyper2vec"]
-    folder.mkdir(parents=True)
-    for timestamp, partition in (("20250101_000000", foreign), ("20250102_000000", own)):
-        (folder / f"hyper2vec_kmeans_partition_{timestamp}.json").write_text(json.dumps(partition))
-        (folder / f"hyper2vec_kmeans_metadata_{timestamp}.json").write_text('{"num_clusters": 4}')
 
 
 def run_step(folder, *arguments):
@@ -130,12 +134,7 @@ def files_below(folder):
 
 def describe(folder, before):
     """Everything a step wrote, without times and timestamps."""
-    # Seeds are used in the order of the files in a folder, which depends on the
-    # platform.
-    calls = json.loads((folder / "calls.json").read_text())
-    if all(call["call"] == "best_partition" for call in calls):
-        calls.sort(key=lambda call: json.dumps(call["start"]))
-    result = {"calls": calls}
+    result = {"calls": json.loads((folder / "calls.json").read_text())}
     new = {name: path for name, path in files_below(folder).items() if name not in before}
     new.pop("calls.json", None)
     result["files"] = sorted({TIMESTAMP.sub("TIMESTAMP", name) for name in new})
@@ -144,13 +143,7 @@ def describe(folder, before):
         if path.suffix == ".csv":
             header, *rows = csv.reader(path.read_text().splitlines())
             kept = [i for i, column in enumerate(header) if column not in VOLATILE]
-            # Rows follow the same order as the calls above.
-            result[key] = [[header[i] for i in kept]] + sorted(
-                [TIMESTAMP.sub("TIMESTAMP", row[i]) for i in kept] for row in rows
-            )
-        elif path.suffix == ".npy":
-            labels = np.load(path).tolist()
-            result[key] = list(canonical(dict(enumerate(labels))).values())
+            result[key] = [[header[i] for i in kept]] + [[row[i] for i in kept] for row in rows]
         elif path.suffix == ".json" and "kmeans/" in name:
             content = json.loads(path.read_text())
             sizes = content.get("cluster_sizes")

@@ -58,12 +58,13 @@ def test_pipeline_runs_end_to_end(tmp_path):
     # An exit code of 0 does not show that the results are right.
     with open(tmp_path / "results" / "leaderboard.csv", newline="") as f:
         rows = list(csv.reader(f))[1:]
-    # Every Louvain arm writes its own rows; Node2Vec and DeepWalk write two each.
     arms = [
-        row[1] if row[0] == "EC-Louvain" else row[0].split("_hyper2vec_kmeans")[0]
+        row[1] if row[0] == "EC-Louvain" else row[0].removesuffix("_partition.json")
         for row in rows
     ]
-    assert arms == ["Node2Vec+kmeans"] * 2 + ["deepwalk+kmeans"] * 2 + [
+    assert arms == [
+        "Node2Vec+kmeans",
+        "deepwalk+kmeans",
         "ec_louvain_hyper2vec",
         "pure_louvain",
     ], run.stdout[-5000:]
@@ -72,14 +73,10 @@ def test_pipeline_runs_end_to_end(tmp_path):
         assert 0.4 < float(row[4]) < 0.8
 
     partitions = tmp_path / "data" / "partitions"
-    best = json.loads((partitions / "ec_louvain_hyper2vec_best_partition.json").read_text())
-    assert set(best) == set(GROUPS)
-
     # Louvain finds the groups even from bad clusters, so check the clusters
     # themselves. The score is 1 for a perfect match and about 0 for chance.
     for method in ("kmeans", "deepwalk_kmeans", "hyper2vec_kmeans"):
-        (path,) = (partitions / method).glob("*partition*.json")
-        clusters = json.loads(path.read_text())
+        clusters = json.loads((partitions / method / "partition.json").read_text())
         assert set(clusters) == set(GROUPS)
         score = adjusted_rand_score([GROUPS[n] for n in clusters], list(clusters.values()))
         print(f"{method}: {score:.2f}")

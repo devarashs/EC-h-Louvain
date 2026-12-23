@@ -24,7 +24,7 @@ This downloads the dataset and its known labels, checks them, saves the dataset 
 
 To use your own data, create `src/data/dataset.txt` yourself, with one hyperedge per line, as whole-number node IDs separated by commas.
 
-When you switch to another dataset, delete the whole `src/data` folder first. The later steps otherwise reuse clusters from the previous dataset.
+To switch to another dataset, delete `src/data/dataset.txt`, download the new one, and run all steps again. A step refuses to use files that were made from another dataset.
 
 ## 3. Get h-Louvain (Optional)
 
@@ -109,7 +109,7 @@ ec-h-louvain score data/partitions/kmeans/partition.json
 | Old command, after `python -m scripts.` | New command, after `ec-h-louvain` |
 |---|---|
 | `download_dataset <name>` | `download <name>` |
-| `hypergraph.generate_hypergraph` | `hypergraph` (`--input` still works; `--output-dir` is gone) |
+| `hypergraph.generate_hypergraph` | `hypergraph` (always reads `data/dataset.txt`; `--input` and `--output-dir` are gone) |
 | `hypergraph.generate_2_section_graph` | `two-section` |
 | `vector.create_Node2Vec_embeddings` | `embed node2vec` |
 | `vector.create_deepwalk_embeddings` | `embed deepwalk` |

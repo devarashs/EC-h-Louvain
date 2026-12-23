@@ -149,9 +149,7 @@ def install(source, output=files.DATASET):
     """Copy a dataset to where the pipeline reads it."""
     if output.is_file() and output.read_bytes() != source.read_bytes():
         raise DatasetError(
-            f"{output} holds another dataset. Delete the whole folder {output.parent} "
-            "first: it may also hold clusters of that dataset, which the steps would "
-            "reuse for the new one."
+            f"{output} holds another dataset. Delete it first, then run all steps again."
         )
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, output)
