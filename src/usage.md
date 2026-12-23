@@ -1,6 +1,6 @@
 # EC-h-Louvain Usage Guide
 
-This guide explains how to set up your environment and run the pipeline.
+This guide explains how to set up your environment and run the pipeline. What it does and does not implement is listed in the [README](../README.md).
 
 ## 1. Install the Dependencies
 

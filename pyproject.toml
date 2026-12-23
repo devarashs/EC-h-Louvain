@@ -24,8 +24,6 @@ dependencies = [
     "pandas>=2.2,<3",
     "python-louvain==0.16",
     "scikit-learn>=1.5",
-    "seaborn>=0.13",
-    "tqdm>=4.66",
 ]
 
 [project.scripts]

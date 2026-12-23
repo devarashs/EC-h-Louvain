@@ -138,7 +138,7 @@ def describe(folder, before):
     result = {"calls": calls}
     new = {name: path for name, path in files_below(folder).items() if name not in before}
     new.pop("calls.json", None)
-    result["files"] = sorted({TIMESTAMP.sub("TIMESTAMP", name) for name in new})
+    result["files"] = sorted(TIMESTAMP.sub("TIMESTAMP", name) for name in new)
     for name, path in sorted(new.items()):
         key = TIMESTAMP.sub("TIMESTAMP", name)
         if path.suffix == ".csv":
@@ -220,3 +220,17 @@ def test_step(step, prepared, tmp_path):
     command, _, method = step.rpartition("-")
     run_step(folder, *([command, method] if method != "louvain" else [step]))
     check(step, describe(folder, before))
+
+
+def test_every_seed_keeps_its_own_files(prepared, tmp_path):
+    """Several runs can finish within the same second."""
+    folder = tmp_path / "run"
+    shutil.copytree(prepared, folder)
+    seeds = folder / "data" / "partitions" / KMEANS_DIRS["hyper2vec"]
+    seeds.mkdir(parents=True)
+    partition = json.dumps({str(node): (node - 1) // 10 for node in range(1, 41)})
+    for day in range(1, 7):
+        (seeds / f"hyper2vec_kmeans_partition_2025010{day}_000000.json").write_text(partition)
+    run_step(folder, "ec-louvain", "hyper2vec")
+    assert len(list((folder / "data/partitions").glob("ec_louvain_hyper2vec_result_*.json"))) == 6
+    assert len(list((folder / "data/visualizations/ec_louvain_hyper2vec").glob("*.png"))) == 6
