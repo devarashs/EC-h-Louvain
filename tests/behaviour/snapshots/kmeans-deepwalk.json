@@ -1,10 +1,6 @@
 {
  "calls": [],
  "files": [
-  "data/partitions/deepwalk_kmeans/cluster_0.gpickle",
-  "data/partitions/deepwalk_kmeans/cluster_1.gpickle",
-  "data/partitions/deepwalk_kmeans/cluster_2.gpickle",
-  "data/partitions/deepwalk_kmeans/cluster_3.gpickle",
   "data/partitions/deepwalk_kmeans/cluster_labels.npy",
   "data/partitions/deepwalk_kmeans/cluster_summary.json",
   "data/partitions/deepwalk_kmeans/cluster_visualization.png",

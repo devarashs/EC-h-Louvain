@@ -1,11 +1,6 @@
 {
  "calls": [],
  "files": [
-  "data/partitions/kmeans/cluster_0.gpickle",
-  "data/partitions/kmeans/cluster_1.gpickle",
-  "data/partitions/kmeans/cluster_2.gpickle",
-  "data/partitions/kmeans/cluster_3.gpickle",
-  "data/partitions/kmeans/cluster_4.gpickle",
   "data/partitions/kmeans/cluster_labels.npy",
   "data/partitions/kmeans/cluster_summary.json",
   "data/partitions/kmeans/cluster_visualization.png",

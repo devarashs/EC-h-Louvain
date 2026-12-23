@@ -1073,8 +1073,6 @@
   "data/partitions/ec_louvain_result_cluster_labels.npy_TIMESTAMP.json",
   "data/partitions/ec_louvain_result_other_partition.json_TIMESTAMP.json",
   "data/partitions/ec_louvain_result_partition.json_TIMESTAMP.json",
-  "data/visualizations/ec_louvain_node2vec/best_node2vec_TIMESTAMP.png",
-  "data/visualizations/ec_louvain_node2vec/best_node2vec_TIMESTAMP_hires.png",
   "data/visualizations/ec_louvain_node2vec/ec_louvain_best_TIMESTAMP.png",
   "results/leaderboard.csv",
   "results/louvain_scores.csv"

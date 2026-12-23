@@ -19,26 +19,13 @@ import numpy as np
 import pytest
 
 HERE = Path(__file__).resolve().parent / "behaviour"
-SRC = Path(__file__).resolve().parents[1] / "src"
 SNAPSHOTS = HERE / "snapshots"
 
-HYPERGRAPH = "scripts.hypergraph.generate_hypergraph"
-TWO_SECTION = "scripts.hypergraph.generate_2_section_graph"
-STEPS = {
-    "embed-node2vec": "scripts.vector.create_Node2Vec_embeddings",
-    "embed-deepwalk": "scripts.vector.create_deepwalk_embeddings",
-    "embed-hyper2vec": "scripts.vector.create_hyper2vec_embeddings",
-    "kmeans-node2vec": "scripts.partition.node2vec_kmeans_partition",
-    "kmeans-deepwalk": "scripts.partition.deepwalk_kmeans_partition",
-    "kmeans-hyper2vec": "scripts.partition.hyper2vec_kmeans_partition",
-    "ec-louvain-node2vec": "scripts.community-detection.run-ec-louvain_node2vec",
-    "ec-louvain-deepwalk": "scripts.community-detection.run-ec-louvain_deepwalk",
-    "ec-louvain-hyper2vec": "scripts.community-detection.run-ec-louvain_hyper2vec",
-    "louvain": "scripts.community-detection.run-louvain",
-    "louvain-label-node2vec": "scripts.community-detection.run-louvain_node2vec",
-    "louvain-label-deepwalk": "scripts.community-detection.run-louvain_deepwalk",
-    "h-louvain": "scripts.community-detection.run-h-louvain",
-}
+STEPS = [
+    *(f"{step}-{method}" for step in ("embed", "kmeans", "ec-louvain") for method in ("node2vec", "deepwalk", "hyper2vec")),
+    "louvain",
+    "h-louvain",
+]
 KMEANS_DIRS = {"node2vec": "kmeans", "deepwalk": "deepwalk_kmeans", "hyper2vec": "hyper2vec_kmeans"}
 TIMESTAMP = re.compile(r"\d{8}_\d{6}")
 VOLATILE = {"clustering_time", "total_runtime", "date", "timestamp"}
@@ -98,11 +85,11 @@ def write_seeds(data):
         (folder / f"hyper2vec_kmeans_metadata_{timestamp}.json").write_text('{"num_clusters": 4}')
 
 
-def run_step(src, module):
+def run_step(folder, *arguments):
     environment = os.environ | {"PYTHONHASHSEED": "0", "MPLBACKEND": "Agg", "PYTHONUTF8": "1"}
     run = subprocess.run(
-        [sys.executable, str(HERE / "run_step.py"), *module.split()],
-        cwd=src,
+        [sys.executable, str(HERE / "run_step.py"), "ec_h_louvain", *arguments],
+        cwd=folder,
         env=environment,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -114,15 +101,13 @@ def run_step(src, module):
 
 @pytest.fixture(scope="module")
 def prepared(tmp_path_factory):
-    """A copy of src in which the steps shared by all methods have run."""
-    src = tmp_path_factory.mktemp("prepared") / "src"
-    ignored = shutil.ignore_patterns("data", "results", "h-louvain", "__pycache__")
-    shutil.copytree(SRC, src, ignore=ignored)
-    (src / "data").mkdir()
-    write_dataset(src / "data" / "dataset.txt")
-    run_step(src, HYPERGRAPH)
-    run_step(src, TWO_SECTION)
-    return src
+    """A folder in which the steps shared by all methods have run."""
+    folder = tmp_path_factory.mktemp("prepared")
+    (folder / "data").mkdir()
+    write_dataset(folder / "data" / "dataset.txt")
+    run_step(folder, "hypergraph")
+    run_step(folder, "two-section")
+    return folder
 
 
 def canonical(partition):
@@ -131,23 +116,23 @@ def canonical(partition):
     return {node: names.setdefault(label, len(names)) for node, label in partition.items()}
 
 
-def files_below(src):
+def files_below(folder):
     return {
-        path.relative_to(src).as_posix(): path
-        for path in src.rglob("*")
-        if path.is_file() and path.suffix not in {".py", ".ps1", ".md", ".pyc"}
+        path.relative_to(folder).as_posix(): path
+        for path in folder.rglob("*")
+        if path.is_file() and path.suffix not in {".py", ".pyc"}
     }
 
 
-def describe(src, before):
+def describe(folder, before):
     """Everything a step wrote, without times and timestamps."""
     # Seeds are used in the order of the files in a folder, which depends on the
     # platform.
-    calls = json.loads((src / "calls.json").read_text())
+    calls = json.loads((folder / "calls.json").read_text())
     if all(call["call"] == "best_partition" for call in calls):
         calls.sort(key=lambda call: json.dumps(call["start"]))
     result = {"calls": calls}
-    new = {name: path for name, path in files_below(src).items() if name not in before}
+    new = {name: path for name, path in files_below(folder).items() if name not in before}
     new.pop("calls.json", None)
     result["files"] = sorted({TIMESTAMP.sub("TIMESTAMP", name) for name in new})
     for name, path in sorted(new.items()):
@@ -216,15 +201,17 @@ def test_hypergraph_and_two_section_graph(prepared):
 
 @pytest.mark.parametrize("step", STEPS)
 def test_step(step, prepared, tmp_path):
-    src = tmp_path / "src"
-    shutil.copytree(prepared, src)
+    folder = tmp_path / "src"
+    shutil.copytree(prepared, folder)
     if step.startswith("kmeans"):
-        write_embeddings(src / "data")
+        write_embeddings(folder / "data")
     elif step.startswith("ec-louvain"):
-        write_seeds(src / "data")
+        write_seeds(folder / "data")
     elif step == "h-louvain":
-        (src / "h-louvain").mkdir()
-        shutil.copy(HERE / "fake_h_louvain.py", src / "h-louvain" / "h_louvain.py")
-    before = set(files_below(src))
-    run_step(src, STEPS[step])
-    check(step, describe(src, before))
+        (folder / "h-louvain").mkdir()
+        shutil.copy(HERE / "fake_h_louvain.py", folder / "h-louvain" / "h_louvain.py")
+    before = set(files_below(folder))
+    # For example: ec-louvain-node2vec runs `ec-louvain node2vec`.
+    command, _, method = step.rpartition("-")
+    run_step(folder, *([command, method] if method != "louvain" else [step]))
+    check(step, describe(folder, before))
