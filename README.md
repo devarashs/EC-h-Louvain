@@ -1,64 +1,59 @@
-# EC-h-Louvain — Hybrid Hypergraph Community Detection
+# EC-h-Louvain: Embedding-Seeded Louvain on Hypergraphs
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white) ![License](https://img.shields.io/github/license/devarashs/EC-h-Louvain?style=flat-square)
 
-## Overview
+Experiments in finding communities in hypergraphs: embed the nodes, cluster the embeddings with k-means, and use the clusters as the starting point for Louvain. This is a personal project for fun, not published research.
 
-This repository implements a hybrid approach to hypergraph community detection by combining embedding-based clustering with H-Louvain algorithm. The goal is to improve modularity optimization in hypergraphs through a two-stage process.
+> **Status: preliminary.** The method the project is named after, h-Louvain started from embedding clusters, is **not implemented yet** ([#8](https://github.com/devarashs/EC-h-Louvain/issues/8)). The current results have known problems and do not show that the embeddings help. Please do not cite them.
 
-## Methodology
+## What is implemented
 
-### The Hybrid Approach
+| Part | What the code does |
+|---|---|
+| Embeddings | Node2Vec and DeepWalk on the 2-section graph (every pair of nodes that share a hyperedge is joined), and a Hyper2Vec-style random walk on the hypergraph itself |
+| Clustering | k-means, with the number of clusters chosen by silhouette score |
+| Seeded Louvain, called "EC-Louvain" here | Ordinary graph Louvain from [python-louvain](https://github.com/taynaud/python-louvain) on the 2-section graph, started from the k-means clusters |
+| Louvain baseline | The same library on the 2-section graph, without a seed |
+| h-Louvain baseline | A command that calls an external copy of [h-louvain](https://github.com/pawelwm/h-louvain), without a seed |
 
-1. **Hypergraph Embedding**: Transform the hypergraph structure into a vector space representation
-2. **Initial Clustering**: Apply clustering algorithms to the embeddings to identify initial communities
-3. **H-Louvain Refinement**: Use the initial clusters as starting points for H-Louvain algorithm
-4. **Performance Evaluation**: Compare results with standalone EC-Louvain and H-Louvain approaches
+## What is not implemented
 
-## Implementation Details
+- **Seeded h-Louvain.** The h-Louvain command passes no starting partition, and every seeded run uses graph Louvain instead.
+- **Hypergraph modularity.** The `hypergraph_modularity` column in the Hyper2Vec results is ordinary modularity of the weighted 2-section graph. Only the external h-louvain package computes a hypergraph score.
+- **Comparison with known communities.** The `ami` column is always -1.
+- **Convergence measurements.** Only running times are recorded, and they leave out the embedding step.
+- **Repeated runs.** Each result is a single run, and Louvain and the random walks have no fixed seed.
 
-### Hypergraph Embedding
+## Results
 
-We implement various embedding techniques for hypergraphs, which capture the higher-order relationships between nodes.
+The files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). Known problems:
 
-### Clustering Methods
+- **Scores in `leaderboard.csv` cannot be compared across methods.** Its `Modularity` column mixes three scores: modularity of the unweighted 2-section graph (Node2Vec, DeepWalk, Louvain), of the weighted 2-section graph (Hyper2Vec), and h-Louvain's own hypergraph modularity ([#6](https://github.com/devarashs/EC-h-Louvain/issues/6)).
+- **Seeding shows no gain where it can be compared.** On the unweighted graph, plain Louvain equals the best seeded run on contact-primary-school (0.284) and beats it on contact-high-school (0.582 against 0.576). There is no unseeded run for senate-bills.
+- **Some seeds are wrong.** Several Hyper2Vec rows start from clusters computed for a different dataset, and the `cluster_labels.npy` rows assign clusters to the wrong nodes ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
+- **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting, and picks one cluster more than the silhouette score suggests.
 
-After obtaining node embeddings, we apply clustering algorithms to identify initial community structures.
+## Running it
 
-### H-Louvain Initialization
-
-Instead of random initialization, we use the clusters obtained from embedding-based methods as the starting point for H-Louvain.
-
-## Expected Outcomes
-
-- Improved modularity scores compared to standalone methods
-- Better community detection in complex hypergraphs
-- Potentially faster convergence of the H-Louvain algorithm
-
-## Results and Analysis
-
-The hybrid pipeline is evaluated against standalone EC-Louvain and H-Louvain on the datasets listed in [`DATASETS.md`](DATASETS.md), using hypergraph modularity and convergence time as the primary metrics. Result tables and plots are being finalised as part of the thesis write-up; the code in [`src/`](src) reproduces the comparison.
+See [`src/usage.md`](src/usage.md). You need to add a dataset first.
 
 ## References
 
-- EC-Louvain algorithm
-- H-Louvain algorithm
-- Hypergraph embedding techniques
+Methods used or called by the code:
 
-## Baseline Repositories
+- **Louvain**: V. D. Blondel, J.-L. Guillaume, R. Lambiotte and E. Lefebvre, "Fast unfolding of communities in large networks", *Journal of Statistical Mechanics*, 2008. [doi:10.1088/1742-5468/2008/10/P10008](https://doi.org/10.1088/1742-5468/2008/10/P10008)
+- **EC-Louvain and EC-Leiden**: B. Pankratz, B. Kamiński and P. Prałat, "Performance of community detection algorithms supported by node embeddings", *Journal of Complex Networks* 12(4), 2024. [doi:10.1093/comnet/cnae035](https://doi.org/10.1093/comnet/cnae035). EC stands for Embedding - Clustering; the authors' code is [ECCD](https://github.com/bartoszpankratz/ECCD).
+- **h-Louvain**: B. Kamiński, P. Misiorek, P. Prałat and F. Théberge, "Modularity based community detection in hypergraphs", *Journal of Complex Networks* 12(5), 2024. [doi:10.1093/comnet/cnae041](https://doi.org/10.1093/comnet/cnae041)
+- **node2vec**: A. Grover and J. Leskovec, "node2vec: Scalable Feature Learning for Networks", KDD 2016. [doi:10.1145/2939672.2939754](https://doi.org/10.1145/2939672.2939754)
+- **DeepWalk**: B. Perozzi, R. Al-Rfou and S. Skiena, "DeepWalk: Online Learning of Social Representations", KDD 2014. [doi:10.1145/2623330.2623732](https://doi.org/10.1145/2623330.2623732)
+- **Hyper2vec**: J. Huang, C. Chen, F. Ye, J. Wu, Z. Zheng and G. Ling, "Hyper2vec: Biased Random Walk for Hyper-network Embedding", DASFAA 2019. [doi:10.1007/978-3-030-18590-9_27](https://doi.org/10.1007/978-3-030-18590-9_27). The code here is inspired by it and has not been checked against the paper.
 
-The following repositories are used as baselines for our implementation:
+Background reading, not used by the code:
 
-- [H-Louvain](https://github.com/pawelwm/h-louvain.git) - Implementation of the Hypergraph Louvain algorithm
-- [ECCD](https://github.com/bartoszpankratz/ECCD.git) - Edge-Centric Community Detection (EC-Louvain)
-- [OpenNE](https://github.com/thunlp/OpenNE.git) - Open Network Embedding framework for node representation learning
+- P. Wang, S. Yang, Y. Liu, Z. Wang and P. Li, "Equivariant Hypergraph Diffusion Neural Operators", 2022. [arXiv:2207.06680](https://arxiv.org/abs/2207.06680)
 
-Additional repositories may be incorporated as the project evolves. The implementation also uses standard Python and Julia libraries not listed here.
+## License
 
-## Citations
+The code is under the [MIT licence](LICENSE). The datasets are not covered by it: the two school contact datasets, from the [SocioPatterns collaboration](http://www.sociopatterns.org), are licensed for non-commercial use only. See [`DATASETS.md`](DATASETS.md) for the terms, citations and acknowledgement.
 
-This work is inspired by:
-
-- **EC-Louvain/Leiden**: [Pankratz et al., 2024](https://doi.org/10.1093/comnet/cnae035)
-- **h-Louvain (Hypergraph Modularity)**: [Kamiński et al., 2024](https://doi.org/10.1093/comnet/cnae041)
-- **Equivariant Hypergraph Diffusion Neural Operators**: [Huang et al., 2022](https://arxiv.org/abs/2207.06680)
+The external h-louvain repository declares no licence, so its code is not included here.
