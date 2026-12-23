@@ -1,0 +1,2 @@
+# Archived files are compared byte for byte, so never convert line endings.
+archive/** -text
