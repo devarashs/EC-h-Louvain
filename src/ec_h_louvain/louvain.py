@@ -57,7 +57,6 @@ def run_seeded(method):
     else:
         graph, node_type = files.load_pickle(files.TWO_SECTION_GRAPH), int
     nodes, edges = graph.number_of_nodes(), graph.number_of_edges()
-    plot_folder = files.PLOTS / f"ec_louvain_{method}"
 
     seed_name = files.seed_path(method).name
     seed = {node_type(node): label for node, label in files.load_seed(method).items()}
@@ -71,13 +70,12 @@ def run_seeded(method):
     modularity = community_louvain.modularity(partition, graph)
 
     now = files.timestamp()
+    plot = files.PLOTS / f"ec_louvain_{method}" / f"ec_louvain_{method}_{now}.png"
+    plots.draw_partition(graph, partition, plot, f"EC-Louvain, {method}")
     num_clusters = len(set(partition.values()))
     if method == "hyper2vec":
         files.save_json(
             partition, files.PARTITIONS / f"ec_louvain_hyper2vec_result_partition_{now}.json"
-        )
-        plots.draw_partition(
-            graph, partition, plot_folder / f"ec_louvain_hyper2vec_{now}.png", seed_name
         )
         from_hyperedges = weighted_modularity(partition, hypergraph)
         algorithm = f"ec_louvain_hyper2vec_{seed_name}"
