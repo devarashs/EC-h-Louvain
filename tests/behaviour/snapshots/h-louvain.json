@@ -1,41 +1,6 @@
 {
- "calls": [],
- "files": [
-  "data/visualizations/h_louvain_pure/hypergraph_communities.png",
-  "data/visualizations/h_louvain_pure/hypergraph_structure.png",
-  "results/hLouvain_scores.csv",
-  "results/leaderboard.csv"
- ],
- "results/hLouvain_scores.csv": [
-  [
-   "Modularity_qC",
-   "Output_Alphas",
-   "Alphas_Config",
-   "Change_Mode",
-   "Change_Frequency"
-  ],
-  [
-   "0.25",
-   "[0.5, 1, 0.5, 0.7, 0.8, 1]",
-   "[0.5, 1, 0.5, 0.7, 0.8, 1]",
-   "communities",
-   "0.5"
-  ]
- ],
- "results/leaderboard.csv": [
-  [
-   "Algorithm",
-   "isPartition",
-   "Nodes",
-   "Edges",
-   "Modularity"
-  ],
-  [
-   "hLouvain",
-   "-1",
-   "40",
-   "74",
-   "0.25"
-  ]
- ]
+"calls": [],
+"files": ["data/visualizations/h_louvain_pure/hypergraph_communities.png", "data/visualizations/h_louvain_pure/hypergraph_structure.png", "results/hLouvain_scores.csv", "results/leaderboard.csv"],
+"results/hLouvain_scores.csv": [["Modularity_qC", "Output_Alphas", "Alphas_Config", "Change_Mode", "Change_Frequency"], ["0.25", "[0.5, 1, 0.5, 0.7, 0.8, 1]", "[0.5, 1, 0.5, 0.7, 0.8, 1]", "communities", "0.5"]],
+"results/leaderboard.csv": [["Algorithm", "isPartition", "Nodes", "Edges", "Modularity"], ["hLouvain", "-1", "40", "74", "0.25"]]
 }

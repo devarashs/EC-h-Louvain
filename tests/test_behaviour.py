@@ -22,7 +22,11 @@ HERE = Path(__file__).resolve().parent / "behaviour"
 SNAPSHOTS = HERE / "snapshots"
 
 STEPS = [
-    *(f"{step}-{method}" for step in ("embed", "kmeans", "ec-louvain") for method in ("node2vec", "deepwalk", "hyper2vec")),
+    *(
+        f"{step}-{method}"
+        for step in ("embed", "kmeans", "ec-louvain")
+        for method in ("node2vec", "deepwalk", "hyper2vec")
+    ),
     "louvain",
     "h-louvain",
 ]
@@ -164,7 +168,8 @@ def check(name, actual):
     path = SNAPSHOTS / f"{name}.json"
     if os.environ.get("UPDATE_SNAPSHOTS"):
         path.parent.mkdir(exist_ok=True)
-        path.write_text(json.dumps(actual, indent=1) + "\n", newline="\n")
+        lines = [f"{json.dumps(key)}: {json.dumps(value)}" for key, value in actual.items()]
+        path.write_text("{\n" + ",\n".join(lines) + "\n}\n", newline="\n")
     assert_same(json.loads(json.dumps(actual)), json.loads(path.read_text()), name)
 
 
