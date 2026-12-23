@@ -5,6 +5,9 @@ them that git history still holds. `tests/test_golden_results.py` rescores the
 partitions, so later changes can be compared with a known starting point. Do not
 edit these files; put new results somewhere else.
 
+Script names in this file refer to the code as it was at commit `41e01fd`, where
+the scripts that produced these results are unchanged since July 2025.
+
 These results are preliminary and have known problems. Most importantly, the
 `Modularity` column of `leaderboard.csv` mixes three different scores (the
 `graph` field below), so its rows cannot be ranked against each other.
