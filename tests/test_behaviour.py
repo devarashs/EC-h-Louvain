@@ -137,7 +137,7 @@ def describe(folder, before):
     result = {"calls": json.loads((folder / "calls.json").read_text())}
     new = {name: path for name, path in files_below(folder).items() if name not in before}
     new.pop("calls.json", None)
-    result["files"] = sorted({TIMESTAMP.sub("TIMESTAMP", name) for name in new})
+    result["files"] = sorted(TIMESTAMP.sub("TIMESTAMP", name) for name in new)
     for name, path in sorted(new.items()):
         key = TIMESTAMP.sub("TIMESTAMP", name)
         if path.suffix == ".csv":
