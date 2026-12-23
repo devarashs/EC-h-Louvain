@@ -6,6 +6,7 @@ import hypernetx
 import hypernetx.algorithms.hypergraph_modularity as reference
 import pytest
 
+from ec_h_louvain import datasets, files
 from ec_h_louvain.metrics import VARIANTS, Scorer, hypergraph_modularity
 
 # Degrees are 2, 2, 2 and 1, so the communities have volumes 4 and 3 out of 7.
@@ -112,3 +113,20 @@ def test_partition_of_another_dataset_is_refused():
         scorer.score({"1": 0, "2": 0, "3": 1})
     with pytest.raises(ValueError, match="0 nodes are missing and 1 are unknown"):
         scorer.score(PARTITION | {"5": 0})
+
+
+def test_missing_labels_only_leave_ami_and_ari_empty(tmp_path, monkeypatch, capsys):
+    """For example a dataset that was copied by hand, without a network connection."""
+
+    def no_connection(name):
+        raise datasets.DatasetError("Could not download the labels")
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(datasets, "identify", lambda path: "senate-bills")
+    monkeypatch.setattr(datasets, "labels", no_connection)
+    files.DATASET.parent.mkdir()
+    files.DATASET.write_text("1,2\n3,4\n1,2,3\n")
+    scores = Scorer.of_pipeline().score(PARTITION)
+    assert (scores["ami"], scores["ari"]) == ("", "")
+    assert scores["strict_modularity"] == pytest.approx(5 / 21)
+    assert "Could not download the labels" in capsys.readouterr().out

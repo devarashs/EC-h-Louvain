@@ -80,8 +80,12 @@ class Scorer:
     @classmethod
     def of_pipeline(cls):
         """For the dataset that the pipeline is working on."""
-        name = datasets.identify(files.DATASET)
-        labels = datasets.labels(name) if name else None
+        name, labels = datasets.identify(files.DATASET), None
+        if name:
+            try:
+                labels = datasets.labels(name)
+            except datasets.DatasetError as error:
+                print(f"Warning: no AMI and ARI, because there are no labels. {error}")
         return cls(name or "custom", parse(files.DATASET), labels)
 
     def score(self, partition):
