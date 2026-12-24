@@ -1,27 +1,21 @@
 """Download one of the datasets, check it, and print its licence and citations.
 
-Run it from the src folder:
-
-    python -m scripts.download_dataset contact-primary-school
-
 The datasets are not part of this repository, because they have their own terms.
 Downloads are kept in .cache/datasets, which git ignores, and are checked against
 a SHA-256 on each use. The golden tests use the same functions.
 """
 
-import argparse
 import functools
 import hashlib
 import http.client
 import shutil
-import sys
 import time
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
-CACHE = ROOT / ".cache" / "datasets"
-OUTPUT = ROOT / "src" / "data" / "dataset.txt"
+from ec_h_louvain import files
+
+CACHE = Path(__file__).resolve().parents[2] / ".cache" / "datasets"
 ATTEMPTS = 3
 
 # A fixed commit, so that the files cannot change under us.
@@ -136,29 +130,23 @@ def dataset_path(name):
     return result
 
 
-def install(source, output=OUTPUT):
+def install(source, output=files.DATASET):
     """Copy a dataset to where the pipeline reads it."""
     if output.is_file() and output.read_bytes() != source.read_bytes():
         raise DatasetError(
             f"{output} holds another dataset. Delete the whole folder {output.parent} "
-            "first: it may also hold clusters of that dataset, which the scripts would "
+            "first: it may also hold clusters of that dataset, which the steps would "
             "reuse for the new one."
         )
     output.parent.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, output)
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("name", choices=DATASETS)
-    name = parser.parse_args().name
-    try:
-        install(dataset_path(name))
-    except DatasetError as error:
-        sys.exit(f"Error: {error}")
-
+def download(name):
+    """Put a dataset in place and print its licence and citations."""
+    install(dataset_path(name))
     entry = DATASETS[name]
-    print(f"Saved {name} to {OUTPUT}")
+    print(f"Saved {name} to {files.DATASET}")
     print(f"Source:  {entry['source']}")
     print(f"Licence: {entry['licence']}")
     print("Please cite:")
@@ -166,7 +154,3 @@ def main():
         print(f"- {paper}")
     if "acknowledge" in entry:
         print(f"Please acknowledge {entry['acknowledge']}")
-
-
-if __name__ == "__main__":
-    main()

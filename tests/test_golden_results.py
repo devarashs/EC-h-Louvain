@@ -1,7 +1,7 @@
 """Rescore the archived July 2025 partitions and compare them with the published CSVs.
 
-The graphs are built by the project's own scripts, because the scripts do not
-agree on how to turn a hypergraph into a graph (see archive/2025-07-06/README.md).
+The graphs are built by the project's own code, because the methods do not agree
+on how to turn a hypergraph into a graph (see archive/2025-07-06/README.md).
 No optimiser is run here: the original runs recorded no random seeds.
 """
 
@@ -9,10 +9,7 @@ import collections
 import csv
 import functools
 import hashlib
-import importlib.util
 import json
-import pickle
-import runpy
 from pathlib import Path
 
 import community as community_louvain
@@ -21,10 +18,12 @@ import numpy as np
 import pytest
 from sklearn.neighbors import NearestNeighbors
 
-from scripts.download_dataset import dataset_path
+from ec_h_louvain.clustering import neighbour_graph
+from ec_h_louvain.datasets import dataset_path
+from ec_h_louvain.hypergraph import create, parse, two_section_graph
+from ec_h_louvain.louvain import weighted_modularity
 
 ROOT = Path(__file__).resolve().parents[1]
-SCRIPTS = ROOT / "src" / "scripts"
 ARCHIVE = ROOT / "archive" / "2025-07-06"
 MANIFEST = json.loads((ARCHIVE / "manifest.json").read_text(encoding="utf-8"))
 SCORES = MANIFEST["scores"]
@@ -54,14 +53,6 @@ EVIDENCE_COUNTS = {
 }
 
 
-def load_script(relative_path):
-    path = SCRIPTS / relative_path
-    spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
 @functools.cache
 def rows(name):
     with open(ARCHIVE / "results" / name, newline="", encoding="utf-8") as f:
@@ -74,57 +65,27 @@ def csv_row(entry):
 
 @functools.cache
 def hypergraph(dataset):
-    """The dict that generate_hypergraph.py pickles for the later steps."""
-    script = load_script("hypergraph/generate_hypergraph.py")
-    hyperedges = script.load_hyperedges(dataset_path(dataset))
-    return script.create_hypergraph(hyperedges).incidence_dict
+    """The dict that the hypergraph step saves for the later steps."""
+    return create(parse(dataset_path(dataset))).incidence_dict
 
 
-@pytest.fixture(scope="session")
-def build_graph(tmp_path_factory):
-    """Return a function that builds the graph a manifest entry was scored on."""
+@functools.cache
+def two_section(dataset, weighted):
+    return two_section_graph(hypergraph(dataset).values(), weighted=weighted)
 
-    @functools.cache
-    def two_section(dataset):
-        # generate_2_section_graph.py has no functions: it reads and writes
-        # fixed paths below the working directory as soon as it runs.
-        workdir = tmp_path_factory.mktemp(dataset)
-        (workdir / "data" / "hypergraphs").mkdir(parents=True)
-        with open(workdir / "data" / "hypergraphs" / "hypergraph.pickle", "wb") as f:
-            pickle.dump(hypergraph(dataset), f)
-        with pytest.MonkeyPatch.context() as patch:
-            patch.chdir(workdir)
-            runpy.run_path(str(SCRIPTS / "hypergraph" / "generate_2_section_graph.py"))
-        with open(workdir / "data" / "2-section" / "2_section_graph.pickle", "rb") as f:
-            return pickle.load(f)
 
-    @functools.cache
-    def two_section_weighted(dataset):
-        script = load_script("community-detection/run-ec-louvain_hyper2vec.py")
-        return script.build_2_section_graph_from_hypergraph(hypergraph(dataset))
+@functools.cache
+def embedding_neighbours(path):
+    with np.load(ARCHIVE / path, allow_pickle=False) as archive:
+        return neighbour_graph(archive["nodes"].tolist(), archive["vectors"])
 
-    @functools.cache
-    def embedding_neighbours(path):
-        # Same steps as main() in partition/*_kmeans_partition.py, which cannot
-        # be called without also rerunning k-means and the plots.
-        with np.load(ARCHIVE / path, allow_pickle=False) as archive:
-            nodes, vectors = archive["nodes"].tolist(), archive["vectors"]
-        _, indices = NearestNeighbors(n_neighbors=10).fit(vectors).kneighbors(vectors)
-        graph = nx.Graph()
-        graph.add_nodes_from(nodes)
-        for i, neighbours in enumerate(indices):
-            graph.add_edges_from((nodes[i], nodes[j]) for j in neighbours[1:])
-        return graph
 
-    def build(entry):
-        if entry["graph"] == "two-section":
-            return two_section(entry["dataset"])
-        if entry["graph"] == "two-section-weighted":
-            return two_section_weighted(entry["dataset"])
-        assert entry["graph"] == "embedding-10nn"
+def build_graph(entry):
+    """Build the graph that a manifest entry was scored on."""
+    if entry["graph"] == "embedding-10nn":
         return embedding_neighbours(entry["embeddings"])
-
-    return build
+    assert entry["graph"] in ("two-section", "two-section-weighted")
+    return two_section(entry["dataset"], weighted=entry["graph"] == "two-section-weighted")
 
 
 def load_partition(entry, graph):
@@ -170,7 +131,7 @@ def test_manifest_accounts_for_every_csv_row():
 
 
 @pytest.mark.parametrize("entry", with_evidence("own-output", "same-score"))
-def test_partition_reproduces_csv_score(entry, build_graph):
+def test_partition_reproduces_csv_score(entry):
     graph = build_graph(entry)
     partition = load_partition(entry, graph)
     row = csv_row(entry)
@@ -178,10 +139,8 @@ def test_partition_reproduces_csv_score(entry, build_graph):
     actual = {}
     for column in SCORE_COLUMNS[entry["csv"]]:
         if column == "hypergraph_modularity":
-            script = load_script("community-detection/run-ec-louvain_hyper2vec.py")
-            actual[column] = script.calculate_hypergraph_modularity(
-                partition, hypergraph(entry["dataset"])
-            )
+            by_name = {str(node): community for node, community in partition.items()}
+            actual[column] = weighted_modularity(by_name, hypergraph(entry["dataset"]))
         else:
             actual[column] = community_louvain.modularity(partition, graph)
 
@@ -204,7 +163,7 @@ def has_checkable_size(entry):
     "entry",
     [p for p in with_evidence("own-output", "same-score", "lost") if has_checkable_size(p.values[0])],
 )
-def test_graph_size_matches_csv(entry, build_graph):
+def test_graph_size_matches_csv(entry):
     row = csv_row(entry)
     edges_in_dataset = hypergraph(entry["dataset"])
     if entry["graph"] == "hypergraph":
@@ -218,11 +177,8 @@ def test_graph_size_matches_csv(entry, build_graph):
         assert len(edges_in_dataset) == int(row["num_hyperedges"])
 
 
-def test_run_louvain_builds_the_same_graph_as_the_pipeline(build_graph):
-    """run-louvain.py parses the dataset itself instead of using the pickle."""
-    script = load_script("community-detection/run-louvain.py")
+def test_unseeded_louvain_uses_the_same_graph():
+    """It reads the dataset itself, and does not remove repeated nodes."""
     for dataset in ("contact-primary-school", "contact-high-school"):
-        path = dataset_path(dataset)
-        own = script.hypergraph_to_graph(script.read_hyperedges(path))
-        shared = build_graph({"graph": "two-section", "dataset": dataset})
-        assert nx.utils.graphs_equal(own, shared)
+        own = two_section_graph(parse(dataset_path(dataset)), weighted=False)
+        assert nx.utils.graphs_equal(own, two_section(dataset, weighted=False))

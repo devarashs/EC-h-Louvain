@@ -1,6 +1,6 @@
 # EC-h-Louvain Usage Guide
 
-This guide explains how to set up your environment and run the scripts. What they do and do not implement is listed in the [README](../README.md).
+This guide explains how to set up your environment and run the pipeline. What it does and does not implement is listed in the [README](../README.md).
 
 ## 1. Install the Dependencies
 
@@ -10,21 +10,21 @@ Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run 
 uv sync
 ```
 
-It creates a `.venv` with Python 3.12 and the exact versions from `uv.lock`. You can activate that environment, or put `uv run` in front of each command below, for example `uv run python -m scripts.hypergraph.generate_hypergraph`.
+It creates a `.venv` with Python 3.12, the exact versions from `uv.lock`, and the `ec-h-louvain` command. You can activate that environment, or put `uv run` in front of each command below, for example `uv run ec-h-louvain hypergraph`.
 
-Run every other command in this guide from the `src` folder.
+Run every other command in this guide from the `src` folder. The command reads and writes `data/` and `results/` in the folder where you run it. `ec-h-louvain --help` lists all steps.
 
 ## 2. Get a Dataset
 
 ```bash
-python -m scripts.download_dataset contact-primary-school
+ec-h-louvain download contact-primary-school
 ```
 
 This downloads the dataset, checks it, saves it as `src/data/dataset.txt`, and prints its licence and the papers to cite. The other choices are `contact-high-school` and `senate-bills`.
 
 To use your own data, create `src/data/dataset.txt` yourself, with one hyperedge per line, as whole-number node IDs separated by commas.
 
-When you switch to another dataset, delete the whole `src/data` folder first. The scripts otherwise reuse clusters from the previous dataset.
+When you switch to another dataset, delete the whole `src/data` folder first. The later steps otherwise reuse clusters from the previous dataset.
 
 ## 3. Get h-Louvain (Optional)
 
@@ -51,55 +51,52 @@ In all three pipelines, "EC-Louvain" is graph Louvain on the 2-section graph, st
 
 Hyper2Vec walks on the hypergraph itself, while Node2Vec and DeepWalk walk on the 2-section graph. Its Louvain step also uses edge weights, which the other two do not, so its higher modularity values cannot be compared with theirs.
 
-Execute the following scripts in order to run **Hyper2Vec -> kmeans -> EC-Louvain**:
-
 ```bash
-python -m scripts.hypergraph.generate_hypergraph
-python -m scripts.vector.create_hyper2vec_embeddings
-python -m scripts.partition.hyper2vec_kmeans_partition
-python -m scripts.community-detection.run-ec-louvain_hyper2vec
+ec-h-louvain hypergraph
+ec-h-louvain embed hyper2vec
+ec-h-louvain kmeans hyper2vec
+ec-h-louvain ec-louvain hyper2vec
 ```
 
-### 4.2 Alternative Embedding Methods
+The last step writes six values per row to the five-column `leaderboard.csv`.
 
-Execute the following scripts in order to run node2vec -> kmeans -> EC-Louvain:
-
-```bash
-python -m scripts.hypergraph.generate_hypergraph
-python -m scripts.hypergraph.generate_2_section_graph
-python -m scripts.vector.create_Node2Vec_embeddings
-python -m scripts.partition.node2vec_kmeans_partition
-python -m scripts.community-detection.run-ec-louvain_node2vec
-```
-
-Execute the following scripts in order to run deepwalk -> kmeans -> EC-Louvain:
+### 4.2 Node2Vec and DeepWalk Pipelines
 
 ```bash
-python -m scripts.hypergraph.generate_hypergraph
-python -m scripts.hypergraph.generate_2_section_graph
-python -m scripts.vector.create_deepwalk_embeddings
-python -m scripts.partition.deepwalk_kmeans_partition
-python -m scripts.community-detection.run-ec-louvain_deepwalk
+ec-h-louvain hypergraph
+ec-h-louvain two-section
+ec-h-louvain embed node2vec
+ec-h-louvain kmeans node2vec
+ec-h-louvain ec-louvain node2vec
 ```
 
-### 4.3 Pure Algorithm Comparisons
+For DeepWalk, replace `node2vec` with `deepwalk` in the last three commands.
 
-Execute the following script to run pure h-louvain on hyperedges (see section 3 first):
+### 4.3 Comparisons without Embeddings
+
+To run Louvain on the 2-section graph, or h-Louvain (see section 3 first), without a starting partition:
 
 ```bash
-python -m scripts.community-detection.run-h-louvain
-
+ec-h-louvain louvain
+ec-h-louvain h-louvain
 ```
 
-Execute the following scripts in order to run pure louvain on hyperedges:
+## 5. Replacements for the Old Scripts
 
-```bash
-python -m scripts.community-detection.run-louvain
-
-```
-
-Each script performs a step in the EC-h-Louvain workflow.
-
----
-
-Feel free to modify `dataset.txt` and experiment with your own data.
+| Old command, after `python -m scripts.` | New command, after `ec-h-louvain` |
+|---|---|
+| `download_dataset <name>` | `download <name>` |
+| `hypergraph.generate_hypergraph` | `hypergraph` (`--input` still works; `--output-dir` is gone) |
+| `hypergraph.generate_2_section_graph` | `two-section` |
+| `vector.create_Node2Vec_embeddings` | `embed node2vec` |
+| `vector.create_deepwalk_embeddings` | `embed deepwalk` |
+| `vector.create_hyper2vec_embeddings` | `embed hyper2vec` |
+| `partition.node2vec_kmeans_partition` | `kmeans node2vec` |
+| `partition.deepwalk_kmeans_partition` | `kmeans deepwalk` |
+| `partition.hyper2vec_kmeans_partition` | `kmeans hyper2vec` |
+| `community-detection.run-ec-louvain_node2vec` | `ec-louvain node2vec` |
+| `community-detection.run-ec-louvain_deepwalk` | `ec-louvain deepwalk` |
+| `community-detection.run-ec-louvain_hyper2vec` | `ec-louvain hyper2vec` |
+| `community-detection.run-h-louvain` | `h-louvain` |
+| `community-detection.run-louvain` | `louvain` |
+| `community-detection.run-louvain_node2vec` and `run-louvain_deepwalk` | `louvain`. They used no embedding: both ran plain Louvain and differed only in a label. The score now goes to `pure_louvain_scores.csv`, not `louvain_scores.csv`. |

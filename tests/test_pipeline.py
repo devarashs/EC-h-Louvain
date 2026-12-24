@@ -10,7 +10,7 @@ from pathlib import Path
 
 from sklearn.metrics import adjusted_rand_score
 
-SRC = Path(__file__).resolve().parents[1] / "src"
+RUNNER = Path(__file__).resolve().parents[1] / "src" / "run-test.ps1"
 NODES = range(1, 41)
 GROUPS = {str(node): (node - 1) // 10 for node in NODES}
 
@@ -36,18 +36,14 @@ def test_pipeline_runs_end_to_end(tmp_path):
     shell = shutil.which("pwsh") or shutil.which("powershell")
     assert shell, "This test needs PowerShell to run src/run-test.ps1"
 
-    # A copy, so that nothing is appended to the result files in the repository.
-    src = tmp_path / "src"
-    shutil.copytree(
-        SRC, src, ignore=shutil.ignore_patterns("data", "results", "h-louvain", "__pycache__")
-    )
-    write_dataset(src / "data" / "dataset.txt")
+    # Elsewhere, so that nothing is appended to the result files in the repository.
+    write_dataset(tmp_path / "data" / "dataset.txt")
     seeds = tmp_path / "seeds"
     seeds.mkdir()
     (seeds / "sitecustomize.py").write_text(SEED_EVERY_PROCESS)
     run = subprocess.run(
-        [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "run-test.ps1"],
-        cwd=src,
+        [shell, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(RUNNER)],
+        cwd=tmp_path,
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
         text=True,
@@ -59,8 +55,8 @@ def test_pipeline_runs_end_to_end(tmp_path):
     assert run.returncode == 0, run.stdout[-5000:]
     assert "Skipped: h-louvain" in run.stdout
 
-    # Several scripts print an error and still exit with 0, so check the results.
-    with open(src / "results" / "leaderboard.csv", newline="") as f:
+    # An exit code of 0 does not show that the results are right.
+    with open(tmp_path / "results" / "leaderboard.csv", newline="") as f:
         rows = list(csv.reader(f))[1:]
     # Every Louvain arm writes its own rows; Node2Vec and DeepWalk write two each.
     arms = [
@@ -75,7 +71,7 @@ def test_pipeline_runs_end_to_end(tmp_path):
         assert int(row[2]) == len(NODES)
         assert 0.4 < float(row[4]) < 0.8
 
-    partitions = src / "data" / "partitions"
+    partitions = tmp_path / "data" / "partitions"
     best = json.loads((partitions / "ec_louvain_hyper2vec_best_partition.json").read_text())
     assert set(best) == set(GROUPS)
 

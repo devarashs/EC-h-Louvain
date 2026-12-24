@@ -1,6 +1,6 @@
 # Datasets
 
-The committed results use three datasets. The scripts read one of them at a time from `src/data/dataset.txt`, which `python -m scripts.download_dataset <name>` fills in from a fixed commit of the [`datasets` folder of h-louvain](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets), which has them in the format the scripts read (one hyperedge per line, node IDs separated by commas).
+The committed results use three datasets. The pipeline reads one of them at a time from `src/data/dataset.txt`, which `ec-h-louvain download <name>` fills in from a fixed commit of the [`datasets` folder of h-louvain](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets), which has them in the format it reads (one hyperedge per line, node IDs separated by commas).
 
 | Dataset | File in h-louvain | Nodes | Hyperedges | 2-section edges | Hyperedge sizes |
 |---|---|---|---|---|---|
@@ -11,7 +11,7 @@ The committed results use three datasets. The scripts read one of them at a time
 - **contact-primary-school** and **contact-high-school**: people wearing sensors at a school; a hyperedge is a group in face-to-face contact. Each node is labelled with a classroom (or, in the primary school, as a teacher).
 - **senate-bills**: members of the US Congress; a hyperedge is the sponsor and co-sponsors of a bill in the Senate. Each node is labelled with a political party.
 
-The labels are not used by any script yet.
+The labels are not used yet.
 
 ## Origin, terms and citations
 

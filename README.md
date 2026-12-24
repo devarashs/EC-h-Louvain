@@ -14,11 +14,11 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 | Clustering | k-means, with the number of clusters chosen by silhouette score |
 | Seeded Louvain, called "EC-Louvain" here | Ordinary graph Louvain from [python-louvain](https://github.com/taynaud/python-louvain) on the 2-section graph, started from the k-means clusters |
 | Louvain baseline | The same library on the 2-section graph, without a seed |
-| h-Louvain baseline | A script that calls an external copy of [h-louvain](https://github.com/pawelwm/h-louvain), without a seed |
+| h-Louvain baseline | A command that calls an external copy of [h-louvain](https://github.com/pawelwm/h-louvain), without a seed |
 
 ## What is not implemented
 
-- **Seeded h-Louvain.** The h-Louvain script passes no starting partition, and every seeded script runs graph Louvain instead.
+- **Seeded h-Louvain.** The h-Louvain command passes no starting partition, and every seeded run uses graph Louvain instead.
 - **Hypergraph modularity.** The `hypergraph_modularity` column in the Hyper2Vec results is ordinary modularity of the weighted 2-section graph. Only the external h-louvain package computes a hypergraph score.
 - **Comparison with known communities.** The `ami` column is always -1.
 - **Convergence measurements.** Only running times are recorded, and they leave out the embedding step.
@@ -46,7 +46,7 @@ Methods used or called by the code:
 - **h-Louvain**: B. Kamiński, P. Misiorek, P. Prałat and F. Théberge, "Modularity based community detection in hypergraphs", *Journal of Complex Networks* 12(5), 2024. [doi:10.1093/comnet/cnae041](https://doi.org/10.1093/comnet/cnae041)
 - **node2vec**: A. Grover and J. Leskovec, "node2vec: Scalable Feature Learning for Networks", KDD 2016. [doi:10.1145/2939672.2939754](https://doi.org/10.1145/2939672.2939754)
 - **DeepWalk**: B. Perozzi, R. Al-Rfou and S. Skiena, "DeepWalk: Online Learning of Social Representations", KDD 2014. [doi:10.1145/2623330.2623732](https://doi.org/10.1145/2623330.2623732)
-- **Hyper2vec**: J. Huang, C. Chen, F. Ye, J. Wu, Z. Zheng and G. Ling, "Hyper2vec: Biased Random Walk for Hyper-network Embedding", DASFAA 2019. [doi:10.1007/978-3-030-18590-9_27](https://doi.org/10.1007/978-3-030-18590-9_27). The script here is inspired by it and has not been checked against the paper.
+- **Hyper2vec**: J. Huang, C. Chen, F. Ye, J. Wu, Z. Zheng and G. Ling, "Hyper2vec: Biased Random Walk for Hyper-network Embedding", DASFAA 2019. [doi:10.1007/978-3-030-18590-9_27](https://doi.org/10.1007/978-3-030-18590-9_27). The code here is inspired by it and has not been checked against the paper.
 
 Background reading, not used by the code:
 

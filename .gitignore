@@ -177,4 +177,6 @@ datasets
 
 # Written by the pipeline, or fetched separately (see src/usage.md)
 /src/data/
+/data/
+/results/
 /src/h-louvain/
