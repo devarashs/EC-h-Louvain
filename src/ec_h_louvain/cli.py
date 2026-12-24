@@ -1,4 +1,7 @@
-"""Command line. Run every command from the folder that holds data/ and results/."""
+"""Command line. Run every command from the folder that holds data/ and results/.
+
+The experiment is the exception: run it from the repository folder.
+"""
 
 import argparse
 import json
@@ -33,6 +36,14 @@ def main():
         "--dataset", choices=datasets.DATASETS, help="use this instead of data/dataset.txt"
     )
     score.add_argument("--output", default="metrics.csv", help="file in results/ to add to")
+
+    experiment = commands.add_parser("experiment", help="run the experiment of experiments/PLAN.md")
+    experiment.add_argument(
+        "step", choices=["starts", "run", "summary"], help="make starting partitions, or use them"
+    )
+    experiment.add_argument("algorithm", nargs="?", choices=["louvain"], default="louvain")
+    experiment.add_argument("--folder", type=Path, default=Path("experiments"))
+    experiment.add_argument("--runs", type=int, default=30, help="runs per arm, for starts")
 
     arguments = parser.parse_args()
     try:
@@ -72,6 +83,15 @@ def run(arguments):
                 louvain.run_unseeded()
             else:
                 louvain.run_h_louvain()
+        case "experiment":
+            from ec_h_louvain import experiment
+
+            if arguments.step == "starts":
+                experiment.write_starts(arguments.folder, arguments.runs)
+            elif arguments.step == "run":
+                experiment.write_runs(arguments.folder, arguments.algorithm)
+            else:
+                experiment.write_summary(arguments.folder, arguments.algorithm)
         case "score":
             from ec_h_louvain.metrics import Scorer
 

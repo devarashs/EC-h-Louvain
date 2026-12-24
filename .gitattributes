@@ -1,2 +1,5 @@
 # Archived files are compared byte for byte, so never convert line endings.
 archive/** -text
+
+# Written with LF on every system, so that a new run gives the same bytes.
+experiments/**/*.csv text eol=lf
