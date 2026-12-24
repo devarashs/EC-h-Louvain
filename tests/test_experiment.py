@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from ec_h_louvain import comparisons, embeddings, experiment, walks
+from ec_h_louvain import cli, comparisons, embeddings, experiment, walks
 from ec_h_louvain.metrics import Scorer
 
 TIMES = {"embedding_seconds", "clustering_seconds", "algorithm_seconds"}
@@ -39,17 +39,24 @@ def quick(monkeypatch):
         )
 
 
-def make_runs(run=0):
+def make_runs(run=0, algorithm="louvain"):
     hyperedges = planted()
     starts = experiment.make_starts("toy", hyperedges, run)
     scorer = Scorer("toy", hyperedges, {str(node): (node - 1) // 10 for node in range(1, 41)})
-    return starts, experiment.run_arms("louvain", "toy", hyperedges, scorer, run, starts)
+    return starts, experiment.run_arms(algorithm, "toy", hyperedges, scorer, run, starts)
 
 
-def test_the_same_seed_gives_the_same_rows(quick):
-    first, second = make_runs(), make_runs()
+@pytest.mark.parametrize("algorithm", experiment.ALGORITHMS)
+def test_the_same_seed_gives_the_same_rows(quick, algorithm):
+    first, second = make_runs(0, algorithm), make_runs(0, algorithm)
     for a, b in zip(first, second, strict=True):
         assert without_times(a) == without_times(b)
+
+
+def test_the_command_offers_every_algorithm():
+    assert set(cli.ALGORITHMS) == set(experiment.ALGORITHMS)
+    for name, algorithm in experiment.ALGORITHMS.items():
+        assert algorithm.primary in experiment.METRICS, name
 
 
 def test_runs_differ_from_each_other(quick):
@@ -203,6 +210,23 @@ def test_summary_makes_the_planned_comparisons(quick):
     }
     assert {row["against"] for row in results if row["group"] == "main"} == {"unseeded"}
     assert (summary, results) == experiment.summarise(rows)
+
+
+def test_unplanned_checks_are_seeded_and_compared_with_no_start():
+    hyperedges = planted()
+    scorer = Scorer("toy", hyperedges)
+    first, second = (experiment.run_unplanned("toy", hyperedges, scorer, 0) for _ in range(2))
+    ignored = TIMES | {"start_seconds"}
+    for a, b in zip(first, second, strict=True):
+        assert {k: v for k, v in a.items() if k not in ignored} == {
+            k: v for k, v in b.items() if k not in ignored
+        }
+    assert len(first) == 4
+    assert {row["start_clusters"] < 40 for row in first if "level-1" in row["arm"]} == {True}
+    planned = [{**row, "arm": "unseeded"} for row in first if "alpha" in row["arm"]]
+    summary = experiment.summarise_unplanned(first, planned)
+    assert len(summary) == 4
+    assert [row["difference"] for row in summary if "alpha" in row["arm"]] == ["0.000000"] * 2
 
 
 def test_rows_survive_the_files(quick, tmp_path):

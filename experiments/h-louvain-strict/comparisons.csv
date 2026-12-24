@@ -1,0 +1,49 @@
+metric,group,dataset,arm,against,difference,low,high,p,p_holm,verdict
+strict_modularity,main,contact-primary-school,deepwalk-silhouette,unseeded,-0.054063,-0.070757,-0.037750,0.0001,0.0006,lower
+strict_modularity,main,contact-primary-school,hyper2vec-silhouette,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+strict_modularity,main,contact-high-school,deepwalk-silhouette,unseeded,-0.013105,-0.014562,-0.011649,0.0001,0.0006,lower
+strict_modularity,main,contact-high-school,hyper2vec-silhouette,unseeded,-0.006795,-0.009222,-0.004368,0.0001,0.0006,lower
+strict_modularity,main,senate-bills,deepwalk-silhouette,unseeded,0.009242,0.003338,0.014838,0.0029,0.0087,higher
+strict_modularity,main,senate-bills,hyper2vec-silhouette,unseeded,-0.005211,-0.010689,-0.000534,0.0560,0.1120,unclear
+strict_modularity,other,contact-primary-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.013912,0.005732,0.022165,0.0040,0.0280,higher
+strict_modularity,other,contact-primary-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+strict_modularity,other,contact-primary-school,deepwalk-k30,deepwalk-k30-shuffled,0.010789,0.006739,0.014983,0.0001,0.0018,higher
+strict_modularity,other,contact-primary-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.026947,0.020317,0.033830,0.0001,0.0018,higher
+strict_modularity,other,contact-primary-school,hyper2vec-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+strict_modularity,other,contact-primary-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.008266,0.004909,0.012243,0.0001,0.0018,higher
+strict_modularity,other,contact-high-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.053297,0.042483,0.065047,0.0001,0.0018,higher
+strict_modularity,other,contact-high-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+strict_modularity,other,contact-high-school,deepwalk-k30,deepwalk-k30-shuffled,0.017882,0.012435,0.023407,0.0001,0.0018,higher
+strict_modularity,other,contact-high-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.040256,0.030706,0.050535,0.0001,0.0018,higher
+strict_modularity,other,contact-high-school,hyper2vec-k30,unseeded,-0.000153,-0.000459,0.000000,1.0000,1.0000,no meaningful difference
+strict_modularity,other,contact-high-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.010646,0.006542,0.015592,0.0001,0.0018,higher
+strict_modularity,other,senate-bills,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.001962,-0.010352,0.016405,0.7945,1.0000,unclear
+strict_modularity,other,senate-bills,deepwalk-k30,unseeded,0.027221,0.020138,0.033603,0.0001,0.0018,higher
+strict_modularity,other,senate-bills,deepwalk-k30,deepwalk-k30-shuffled,0.082944,0.059544,0.106452,0.0001,0.0018,higher
+strict_modularity,other,senate-bills,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,-0.008137,-0.022661,0.009346,0.3586,1.0000,unclear
+strict_modularity,other,senate-bills,hyper2vec-k30,unseeded,0.027576,0.020662,0.033752,0.0001,0.0018,higher
+strict_modularity,other,senate-bills,hyper2vec-k30,hyper2vec-k30-shuffled,0.088474,0.066150,0.110197,0.0001,0.0018,higher
+ami,main,contact-primary-school,deepwalk-silhouette,unseeded,-0.143936,-0.191133,-0.095428,0.0001,0.0006,lower
+ami,main,contact-primary-school,hyper2vec-silhouette,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,main,contact-high-school,deepwalk-silhouette,unseeded,-0.108238,-0.120264,-0.092203,0.0001,0.0006,lower
+ami,main,contact-high-school,hyper2vec-silhouette,unseeded,-0.056123,-0.076167,-0.036079,0.0001,0.0006,lower
+ami,main,senate-bills,deepwalk-silhouette,unseeded,-0.003017,-0.005765,-0.000655,0.0182,0.0546,no meaningful difference
+ami,main,senate-bills,hyper2vec-silhouette,unseeded,0.003050,0.000270,0.005432,0.0241,0.0546,no meaningful difference
+ami,other,contact-primary-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.010494,-0.002948,0.026646,0.2177,1.0000,unclear
+ami,other,contact-primary-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,other,contact-primary-school,deepwalk-k30,deepwalk-k30-shuffled,0.009874,-0.006568,0.026877,0.2683,1.0000,unclear
+ami,other,contact-primary-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.029010,0.012939,0.047317,0.0007,0.0112,higher
+ami,other,contact-primary-school,hyper2vec-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,other,contact-primary-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.009572,-0.004774,0.024901,0.2262,1.0000,unclear
+ami,other,contact-high-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.018604,0.004112,0.035064,0.0240,0.2640,unclear
+ami,other,contact-high-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,other,contact-high-school,deepwalk-k30,deepwalk-k30-shuffled,0.025444,0.012009,0.040368,0.0009,0.0135,higher
+ami,other,contact-high-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.016875,0.005686,0.028947,0.0073,0.0876,unclear
+ami,other,contact-high-school,hyper2vec-k30,unseeded,0.000192,0.000000,0.000577,1.0000,1.0000,no meaningful difference
+ami,other,contact-high-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.028517,0.015101,0.044242,0.0003,0.0051,higher
+ami,other,senate-bills,deepwalk-silhouette,deepwalk-silhouette-shuffled,-0.004494,-0.010520,0.000055,0.1495,1.0000,no meaningful difference
+ami,other,senate-bills,deepwalk-k30,unseeded,0.010290,0.005953,0.014464,0.0001,0.0018,no meaningful difference
+ami,other,senate-bills,deepwalk-k30,deepwalk-k30-shuffled,0.005767,0.000907,0.010529,0.0302,0.3020,no meaningful difference
+ami,other,senate-bills,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.001460,-0.004377,0.006055,0.6116,1.0000,no meaningful difference
+ami,other,senate-bills,hyper2vec-k30,unseeded,0.007997,0.003628,0.012334,0.0009,0.0135,no meaningful difference
+ami,other,senate-bills,hyper2vec-k30,hyper2vec-k30-shuffled,0.007877,0.003388,0.012473,0.0027,0.0351,no meaningful difference
