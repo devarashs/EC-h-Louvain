@@ -4,7 +4,7 @@
 
 Experiments in finding communities in hypergraphs: embed the nodes, cluster the embeddings with k-means, and use the clusters as the starting point for Louvain. This is a personal project for fun, not published research.
 
-> **Status: preliminary.** The method the project is named after, h-Louvain started from embedding clusters, is **not implemented yet** ([#8](https://github.com/devarashs/EC-h-Louvain/issues/8)). The current results have known problems and do not show that the embeddings help. Please do not cite them.
+> **Status: preliminary.** The method the project is named after, h-Louvain started from embedding clusters, is **not implemented yet** ([#8](https://github.com/devarashs/EC-h-Louvain/issues/8)). For ordinary graph Louvain, a [planned experiment](#results) found that starting from the clusters does not help, and often hurts.
 
 ## What is implemented
 
@@ -20,12 +20,33 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 ## What is not implemented
 
 - **Seeded h-Louvain.** The h-Louvain command passes no starting partition, and every seeded run uses graph Louvain instead.
-- **Convergence measurements.** Only running times are recorded, and they leave out the embedding step.
-- **Repeated runs.** Each result is a single run, and Louvain and the random walks have no fixed seed.
+- **Convergence measurements.** Only running times are recorded. In the pipeline they leave out the embedding step; the experiment measures it separately.
+- **Fixed seeds in the pipeline.** Each pipeline result is a single run, and Louvain and the random walks have no fixed seed there. The experiment has them.
 
 ## Results
 
-New runs score every partition in the same ways in `results/metrics.csv`; compare methods there. [`archive_metrics.csv`](src/results/archive_metrics.csv) has those scores for the saved partitions of July 2025.
+### Does starting graph Louvain from the clusters help?
+
+**No. The project's method never scored higher than Louvain without a start, and scored lower in 5 of 6 comparisons.** Each arm ran 30 times on each dataset, following a [plan](experiments/PLAN.md) written before the runs. The table shows the weighted modularity that Louvain optimises: the mean without a start, and the difference that the clusters make, with a 95% interval.
+
+| Dataset | No start | DeepWalk clusters | Hyper2Vec clusters |
+|---|---|---|---|
+| contact-primary-school | 0.520 | **-0.104** [-0.135, -0.072] | 0.000 [0.000, 0.000] |
+| contact-high-school | 0.673 | **-0.052** [-0.057, -0.044] | **-0.027** [-0.036, -0.017] |
+| senate-bills | 0.231 | **-0.007** [-0.008, -0.005] | **-0.007** [-0.008, -0.005] |
+
+Bold differences are significant (permutation test with Holm's correction, p < 0.001) and not within the margin of 0.005 that the plan calls too small to matter. Agreement with the known labels (AMI) is lower in the same five cases.
+
+- **The number of clusters is the main problem.** The silhouette score often chooses very few clusters, down to 2, and Louvain can merge them but not add any. With 30 clusters instead, no difference in modularity is larger than 0.004.
+- **The embeddings do carry information.** On the two school datasets, their clusters are usually better starts than the same clusters with shuffled nodes. But starting from single nodes is as good or better.
+- **They cost time.** Training one embedding took 14 to 28 seconds, and one Louvain run about 0.03 to 0.1 seconds.
+- **More starts do not help either.** No embedding arm's best of 30 runs beats the best of 30 runs without a start.
+
+This covers three small datasets, one way to choose k and one set of embedding settings. All rows and comparisons are in [`experiments/louvain/`](experiments/louvain).
+
+### Earlier single runs
+
+New pipeline runs score every partition in the same ways in `results/metrics.csv`; compare methods there. [`archive_metrics.csv`](src/results/archive_metrics.csv) has those scores for the saved partitions of July 2025.
 
 The other files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). They were made before several bugs were fixed. Known problems:
 
@@ -35,11 +56,9 @@ The other files in [`src/results/`](src/results) come from single runs on 6 July
 - **Some seeds were wrong.** Several Hyper2Vec rows started from clusters computed for a different dataset, the `cluster_labels.npy` rows gave clusters to the wrong nodes, and Node2Vec used one cluster too many. The code no longer does this ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
 - **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting.
 
-A small check after the fixes gave the same picture: none of the 19 embeddings kept in this repository's history led to a higher score than the best of 40 unseeded runs, on the score that Louvain optimises. The full experiment is still to be done ([#7](https://github.com/devarashs/EC-h-Louvain/issues/7)).
-
 ## Running it
 
-See [`src/usage.md`](src/usage.md). You need to add a dataset first.
+See [`src/usage.md`](src/usage.md). You need to add a dataset first, except for the experiment, which downloads its own.
 
 ## References
 
