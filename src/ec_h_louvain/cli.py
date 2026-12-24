@@ -1,7 +1,9 @@
 """Command line. Run every command from the folder that holds data/ and results/."""
 
 import argparse
+import json
 import sys
+from pathlib import Path
 
 from ec_h_louvain import datasets, files
 
@@ -26,12 +28,19 @@ def main():
     commands.add_parser("louvain", help="run graph Louvain without clusters")
     commands.add_parser("h-louvain", help="run the external h-louvain package without clusters")
 
+    score = commands.add_parser("score", help="score saved partitions on all metrics")
+    score.add_argument("partitions", nargs="+", type=Path, help="JSON files: node to community")
+    score.add_argument(
+        "--dataset", choices=datasets.DATASETS, help="use this instead of data/dataset.txt"
+    )
+    score.add_argument("--output", default="metrics.csv", help="file in results/ to add to")
+
     arguments = parser.parse_args()
     try:
         run(arguments)
     except FileNotFoundError as error:
         sys.exit(f"Error: {error.filename} not found. Run the earlier steps first, see usage.md.")
-    except datasets.DatasetError as error:
+    except (datasets.DatasetError, ValueError) as error:
         sys.exit(f"Error: {error}")
 
 
@@ -64,3 +73,10 @@ def run(arguments):
                 louvain.run_unseeded()
             else:
                 louvain.run_h_louvain()
+        case "score":
+            from ec_h_louvain.metrics import Scorer
+
+            name = arguments.dataset
+            scorer = Scorer.of_dataset(name) if name else Scorer.of_pipeline()
+            for path in arguments.partitions:
+                scorer.record(path.name, json.loads(path.read_text()), arguments.output)

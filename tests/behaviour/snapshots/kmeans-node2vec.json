@@ -1,8 +1,9 @@
 {
 "calls": [],
-"files": ["data/partitions/kmeans/cluster_labels.npy", "data/partitions/kmeans/cluster_summary.json", "data/partitions/kmeans/cluster_visualization.png", "data/partitions/kmeans/elbow_plot.png", "data/partitions/kmeans/partition.json", "results/partitions_scores.csv"],
+"files": ["data/partitions/kmeans/cluster_labels.npy", "data/partitions/kmeans/cluster_summary.json", "data/partitions/kmeans/cluster_visualization.png", "data/partitions/kmeans/elbow_plot.png", "data/partitions/kmeans/partition.json", "results/metrics.csv", "results/partitions_scores.csv"],
 "data/partitions/kmeans/cluster_labels.npy": [0, 1, 2, 0, 2, 3, 0, 1, 2, 2, 2, 0, 1, 0, 1, 0, 1, 4, 4, 0, 3, 3, 3, 2, 2, 3, 0, 2, 2, 0, 3, 4, 3, 3, 3, 3, 0, 2, 4, 1],
 "data/partitions/kmeans/cluster_summary.json": {"num_clusters": 5, "cluster_sizes": [4, 6, 10, 10, 10], "total_nodes": 40},
 "data/partitions/kmeans/partition.json": {"27": 0, "5": 1, "40": 2, "28": 0, "35": 2, "16": 3, "30": 0, "10": 1, "36": 2, "32": 2, "31": 2, "26": 0, "7": 1, "29": 0, "8": 1, "23": 0, "1": 1, "2": 4, "9": 4, "25": 0, "15": 3, "18": 3, "12": 3, "34": 2, "37": 2, "13": 3, "21": 0, "33": 2, "38": 2, "22": 0, "19": 3, "3": 4, "14": 3, "17": 3, "20": 3, "11": 3, "24": 0, "39": 2, "6": 4, "4": 1},
+"results/metrics.csv": [["dataset", "partition", "num_clusters", "weighted_modularity", "unweighted_modularity", "strict_modularity", "majority_modularity", "linear_modularity", "ami", "ari"], ["custom", "kmeans node2vec", "5", "0.556514067248309", "0.5134568604109518", "0.4337388095660202", "0.37516628911017263", "0.39335925377305325", "", ""]],
 "results/partitions_scores.csv": [["algorithm", "dataset", "num_clusters", "modularity", "ami", "num_nodes", "num_edges"], ["kmeans", "node2vec_embeddings.pickle", "5", "0.6466666666666666", "-1", "40", "180"]]
 }

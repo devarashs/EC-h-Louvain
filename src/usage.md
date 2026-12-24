@@ -20,7 +20,7 @@ Run every other command in this guide from the `src` folder. The command reads a
 ec-h-louvain download contact-primary-school
 ```
 
-This downloads the dataset, checks it, saves it as `src/data/dataset.txt`, and prints its licence and the papers to cite. The other choices are `contact-high-school` and `senate-bills`.
+This downloads the dataset and its known labels, checks them, saves the dataset as `src/data/dataset.txt`, and prints its licence and the papers to cite. The other choices are `contact-high-school` and `senate-bills`.
 
 To use your own data, create `src/data/dataset.txt` yourself, with one hyperedge per line, as whole-number node IDs separated by commas.
 
@@ -81,7 +81,30 @@ ec-h-louvain louvain
 ec-h-louvain h-louvain
 ```
 
-## 5. Replacements for the Old Scripts
+## 5. Compare the Results
+
+Use `results/metrics.csv` to compare methods. Every partition gets a row with the same scores, whichever method found it:
+
+| Column | Score |
+|---|---|
+| `weighted_modularity` | Modularity of the 2-section graph; the weight of an edge is the number of shared hyperedges |
+| `unweighted_modularity` | The same without weights |
+| `strict_modularity` | Hypergraph modularity that counts a hyperedge if all its nodes are in one community |
+| `majority_modularity` | Counts a hyperedge fully if more than half of its nodes are in one community |
+| `linear_modularity` | Counts such a hyperedge by the share of its nodes in that community |
+| `ami`, `ari` | Agreement with the known labels (classrooms or parties): 1 is perfect, about 0 is chance. Empty for your own data |
+
+Compare within one column, not between columns. The hypergraph scores follow [Kamiński et al., 2024](https://doi.org/10.1093/comnet/cnae041). Do not compare rows of `leaderboard.csv`: each method is scored there on its own graph.
+
+To score saved partitions (JSON files that map nodes to communities):
+
+```bash
+ec-h-louvain score data/partitions/kmeans/partition.json
+```
+
+`src/results/archive_metrics.csv` holds these scores for the partitions of July 2025 in `archive/`.
+
+## 6. Replacements for the Old Scripts
 
 | Old command, after `python -m scripts.` | New command, after `ec-h-louvain` |
 |---|---|

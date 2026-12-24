@@ -10,6 +10,7 @@ import numpy as np
 
 from ec_h_louvain import files, plots
 from ec_h_louvain.hypergraph import parse, two_section_graph
+from ec_h_louvain.metrics import Scorer
 
 
 def weighted_modularity(partition, hypergraph):
@@ -58,7 +59,7 @@ def leaderboard(algorithm, is_partition, nodes, edges, modularity, **extra):
         "isPartition": is_partition,
         "Nodes": nodes,
         "Edges": edges,
-        # Not comparable between methods: each uses its own graph. See #6.
+        # Not comparable between methods: each uses its own graph. metrics.csv is.
         "Modularity": modularity,
     }
     files.append_result("leaderboard.csv", row | extra)
@@ -76,6 +77,7 @@ def run_seeded(method):
     nodes, edges = graph.number_of_nodes(), graph.number_of_edges()
     plot_folder = files.PLOTS / f"ec_louvain_{method}"
 
+    scorer = Scorer.of_pipeline()
     best, best_score = None, -1
     for seed_name, seed in load_seeds(files.KMEANS_FOLDERS[method], node_type):
         for node in graph:
@@ -132,6 +134,7 @@ def run_seeded(method):
                     **files.date_and_time(),
                 },
             )
+        scorer.record(f"ec-louvain {method} from {seed_name}", partition)
         print(f"{seed_name}: {num_clusters} communities, modularity {modularity:.4f}")
         if score > best_score:
             best, best_score = partition, score
@@ -159,6 +162,7 @@ def run_unseeded():
     partition = community_louvain.best_partition(graph)
     modularity = community_louvain.modularity(partition, graph)
     plots.draw_partition(graph, partition, folder / "communities.png", "Louvain")
+    Scorer.of_pipeline().record("louvain", partition)
     files.append_result("pure_louvain_scores.csv", {"Modularity_qC": modularity})
     leaderboard("pure_louvain", "-1", graph.number_of_nodes(), graph.number_of_edges(), modularity)
     print(f"{len(set(partition.values()))} communities, modularity {modularity:.4f}")
@@ -179,6 +183,8 @@ def run_h_louvain():
         hypergraph, hmod_tau="infinity"
     ).h_louvain_community(alphas=alphas, **options)
 
+    partition = {node: i for i, nodes in enumerate(communities) for node in nodes}
+    Scorer.of_pipeline().record("h-louvain", partition)
     nodes, edges = len(list(hypergraph.nodes())), len(list(hypergraph.edges()))
     leaderboard("hLouvain", "-1", nodes, edges, modularity)
     files.append_result(

@@ -22,6 +22,7 @@ from ec_h_louvain.clustering import neighbour_graph
 from ec_h_louvain.datasets import dataset_path
 from ec_h_louvain.hypergraph import create, parse, two_section_graph
 from ec_h_louvain.louvain import weighted_modularity
+from ec_h_louvain.metrics import Scorer
 
 ROOT = Path(__file__).resolve().parents[1]
 ARCHIVE = ROOT / "archive" / "2025-07-06"
@@ -182,3 +183,22 @@ def test_unseeded_louvain_uses_the_same_graph():
     for dataset in ("contact-primary-school", "contact-high-school"):
         own = two_section_graph(parse(dataset_path(dataset)), weighted=False)
         assert nx.utils.graphs_equal(own, two_section(dataset, weighted=False))
+
+
+def test_every_archived_partition_is_scored_on_all_metrics():
+    """src/results/archive_metrics.csv, made with `ec-h-louvain score`."""
+    datasets = {e["partition"]: e["dataset"] for e in SCORES if "partition" in e}
+    with open(ROOT / "src" / "results" / "archive_metrics.csv", newline="") as f:
+        table = list(csv.DictReader(f))
+    assert [f"partitions/{row['partition']}" for row in table] == sorted(
+        datasets, key=lambda path: (datasets[path], path)
+    )
+
+    scorers = {name: Scorer.of_dataset(name) for name in set(datasets.values())}
+    for row in table:
+        path = f"partitions/{row.pop('partition')}"
+        assert row.pop("dataset") == datasets[path]
+        partition = json.loads((ARCHIVE / path).read_text(encoding="utf-8"))
+        scores = scorers[datasets[path]].score(partition)
+        actual = {name: float(value) for name, value in row.items()}
+        assert actual == pytest.approx(scores, rel=0, abs=TOLERANCE), path

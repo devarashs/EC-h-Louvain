@@ -15,20 +15,22 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 | Seeded Louvain, called "EC-Louvain" here | Ordinary graph Louvain from [python-louvain](https://github.com/taynaud/python-louvain) on the 2-section graph, started from the k-means clusters |
 | Louvain baseline | The same library on the 2-section graph, without a seed |
 | h-Louvain baseline | A command that calls an external copy of [h-louvain](https://github.com/pawelwm/h-louvain), without a seed |
+| Scores | Weighted and unweighted graph modularity, strict, majority and linear hypergraph modularity, and agreement with the known labels (AMI and ARI), for every partition |
 
 ## What is not implemented
 
 - **Seeded h-Louvain.** The h-Louvain command passes no starting partition, and every seeded run uses graph Louvain instead.
-- **Hypergraph modularity.** The `hypergraph_modularity` column in the Hyper2Vec results is ordinary modularity of the weighted 2-section graph. Only the external h-louvain package computes a hypergraph score.
-- **Comparison with known communities.** The `ami` column is always -1.
 - **Convergence measurements.** Only running times are recorded, and they leave out the embedding step.
 - **Repeated runs.** Each result is a single run, and Louvain and the random walks have no fixed seed.
 
 ## Results
 
-The files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). Known problems:
+New runs score every partition in the same ways in `results/metrics.csv`; compare methods there. [`archive_metrics.csv`](src/results/archive_metrics.csv) has those scores for the saved partitions of July 2025.
 
-- **Scores in `leaderboard.csv` cannot be compared across methods.** Its `Modularity` column mixes three scores: modularity of the unweighted 2-section graph (Node2Vec, DeepWalk, Louvain), of the weighted 2-section graph (Hyper2Vec), and h-Louvain's own hypergraph modularity ([#6](https://github.com/devarashs/EC-h-Louvain/issues/6)).
+The other files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). Known problems:
+
+- **Scores in `leaderboard.csv` cannot be compared across methods.** Its `Modularity` column mixes three scores: modularity of the unweighted 2-section graph (Node2Vec, DeepWalk, Louvain), of the weighted 2-section graph (Hyper2Vec), and h-Louvain's own hypergraph modularity.
+- **The `hypergraph_modularity` column of the Hyper2Vec results is misnamed.** It is ordinary modularity of the weighted 2-section graph.
 - **Seeding shows no gain where it can be compared.** On the unweighted graph, plain Louvain equals the best seeded run on contact-primary-school (0.284) and beats it on contact-high-school (0.582 against 0.576). There is no unseeded run for senate-bills.
 - **Some seeds are wrong.** Several Hyper2Vec rows start from clusters computed for a different dataset, and the `cluster_labels.npy` rows assign clusters to the wrong nodes ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
 - **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting, and picks one cluster more than the silhouette score suggests.

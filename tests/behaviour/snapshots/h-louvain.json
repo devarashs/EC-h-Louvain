@@ -1,6 +1,7 @@
 {
 "calls": [],
-"files": ["data/visualizations/h_louvain_pure/hypergraph_communities.png", "data/visualizations/h_louvain_pure/hypergraph_structure.png", "results/hLouvain_scores.csv", "results/leaderboard.csv"],
+"files": ["data/visualizations/h_louvain_pure/hypergraph_communities.png", "data/visualizations/h_louvain_pure/hypergraph_structure.png", "results/hLouvain_scores.csv", "results/leaderboard.csv", "results/metrics.csv"],
 "results/hLouvain_scores.csv": [["Modularity_qC", "Output_Alphas", "Alphas_Config", "Change_Mode", "Change_Frequency"], ["0.25", "[0.5, 1, 0.5, 0.7, 0.8, 1]", "[0.5, 1, 0.5, 0.7, 0.8, 1]", "communities", "0.5"]],
-"results/leaderboard.csv": [["Algorithm", "isPartition", "Nodes", "Edges", "Modularity"], ["hLouvain", "-1", "40", "74", "0.25"]]
+"results/leaderboard.csv": [["Algorithm", "isPartition", "Nodes", "Edges", "Modularity"], ["hLouvain", "-1", "40", "74", "0.25"]],
+"results/metrics.csv": [["dataset", "partition", "num_clusters", "weighted_modularity", "unweighted_modularity", "strict_modularity", "majority_modularity", "linear_modularity", "ami", "ari"], ["custom", "h-louvain", "2", "0.44059405940594054", "0.41302210030536723", "0.48624538145281976", "0.2092740136281718", "0.2903365433732893", "", ""]]
 }

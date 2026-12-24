@@ -11,6 +11,7 @@ from sklearn.metrics import silhouette_score
 from sklearn.neighbors import NearestNeighbors
 
 from ec_h_louvain import files, plots
+from ec_h_louvain.metrics import Scorer
 
 MAX_K = 20
 
@@ -60,6 +61,7 @@ def cluster(method):
     model = fit(vectors, k)
     clustering_time = time.time() - clustering_started
     partition = {node: int(label) for node, label in zip(nodes, model.labels_)}
+    Scorer.of_pipeline().record(f"kmeans {method}", partition)
     sizes = {label: int((model.labels_ == label).sum()) for label in partition.values()}
 
     if method == "hyper2vec":
@@ -98,7 +100,7 @@ def cluster(method):
                 "dataset": files.embeddings_path(method).name,
                 "num_clusters": k,
                 "modularity": community_louvain.modularity(partition, graph),
-                "ami": -1,  # Not computed: no ground truth is loaded.
+                "ami": -1,  # Not computed here. See metrics.csv.
                 "clustering_time": clustering_time,
                 "total_runtime": time.time() - started,
                 "num_nodes": graph.number_of_nodes(),

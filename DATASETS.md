@@ -11,7 +11,7 @@ The committed results use three datasets. The pipeline reads one of them at a ti
 - **contact-primary-school** and **contact-high-school**: people wearing sensors at a school; a hyperedge is a group in face-to-face contact. Each node is labelled with a classroom (or, in the primary school, as a teacher).
 - **senate-bills**: members of the US Congress; a hyperedge is the sponsor and co-sponsors of a bill in the Senate. Each node is labelled with a political party.
 
-The labels are not used yet.
+The labels are used to score partitions (AMI and ARI). `ec-h-louvain download` fetches them too.
 
 ## Origin, terms and citations
 
