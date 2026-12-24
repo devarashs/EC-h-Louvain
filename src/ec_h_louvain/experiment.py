@@ -15,6 +15,7 @@ import community as community_louvain
 import numpy as np
 
 from ec_h_louvain import comparisons, datasets, walks
+from ec_h_louvain.h_louvain import HLouvain
 from ec_h_louvain.hypergraph import parse, two_section_graph
 from ec_h_louvain.metrics import Scorer, hypergraph_modularity
 
@@ -137,7 +138,29 @@ class GraphLouvain:
         return community_louvain.best_partition(self.graph, partition=start, random_state=seed)
 
 
-ALGORITHMS = {"louvain": GraphLouvain}
+class StrictHLouvain:
+    """h-Louvain on the hypergraph, with the settings of the plan."""
+
+    variant = "strict"
+    primary = "strict_modularity"
+
+    def __init__(self, hyperedges):
+        self.method = HLouvain(hyperedges, self.variant, p_b=0.5, p_c=0.5)
+
+    def run(self, start, seed):
+        return self.method.run(start, seed)
+
+
+class QuadraticHLouvain(StrictHLouvain):
+    variant = "quadratic"
+    primary = "quadratic_modularity"
+
+
+ALGORITHMS = {
+    "louvain": GraphLouvain,
+    "h-louvain-strict": StrictHLouvain,
+    "h-louvain-quadratic": QuadraticHLouvain,
+}
 
 
 def arms(name, nodes, run, starts):

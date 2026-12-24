@@ -11,6 +11,7 @@ from pathlib import Path
 from ec_h_louvain import datasets, files
 
 METHODS = ["node2vec", "deepwalk", "hyper2vec"]
+ALGORITHMS = ["louvain", "h-louvain-strict", "h-louvain-quadratic"]
 
 
 def main():
@@ -41,7 +42,7 @@ def main():
     experiment.add_argument(
         "step", choices=["starts", "run", "summary"], help="make starting partitions, or use them"
     )
-    experiment.add_argument("algorithm", nargs="?", choices=["louvain"], default="louvain")
+    experiment.add_argument("algorithm", nargs="?", choices=ALGORITHMS, default="louvain")
     experiment.add_argument("--folder", type=Path, default=Path("experiments"))
     experiment.add_argument("--runs", type=int, default=30, help="runs per arm, for starts")
 

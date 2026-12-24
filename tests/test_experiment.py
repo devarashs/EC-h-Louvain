@@ -5,7 +5,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from ec_h_louvain import comparisons, embeddings, experiment, walks
+from ec_h_louvain import cli, comparisons, embeddings, experiment, walks
 from ec_h_louvain.metrics import Scorer
 
 TIMES = {"embedding_seconds", "clustering_seconds", "algorithm_seconds"}
@@ -39,17 +39,24 @@ def quick(monkeypatch):
         )
 
 
-def make_runs(run=0):
+def make_runs(run=0, algorithm="louvain"):
     hyperedges = planted()
     starts = experiment.make_starts("toy", hyperedges, run)
     scorer = Scorer("toy", hyperedges, {str(node): (node - 1) // 10 for node in range(1, 41)})
-    return starts, experiment.run_arms("louvain", "toy", hyperedges, scorer, run, starts)
+    return starts, experiment.run_arms(algorithm, "toy", hyperedges, scorer, run, starts)
 
 
-def test_the_same_seed_gives_the_same_rows(quick):
-    first, second = make_runs(), make_runs()
+@pytest.mark.parametrize("algorithm", experiment.ALGORITHMS)
+def test_the_same_seed_gives_the_same_rows(quick, algorithm):
+    first, second = make_runs(0, algorithm), make_runs(0, algorithm)
     for a, b in zip(first, second, strict=True):
         assert without_times(a) == without_times(b)
+
+
+def test_the_command_offers_every_algorithm():
+    assert set(cli.ALGORITHMS) == set(experiment.ALGORITHMS)
+    for name, algorithm in experiment.ALGORITHMS.items():
+        assert algorithm.primary in experiment.METRICS, name
 
 
 def test_runs_differ_from_each_other(quick):
