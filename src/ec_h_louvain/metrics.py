@@ -8,6 +8,7 @@ in how much a hyperedge counts:
     strict      1 if all its nodes are in the community, otherwise 0
     majority    1
     linear      c / d
+    quadratic   (c / d)^2
 
 Definitions: B. Kaminski, P. Misiorek, P. Pralat and F. Theberge, "Modularity based
 community detection in hypergraphs", Journal of Complex Networks 12(5), 2024,
@@ -30,11 +31,13 @@ VARIANTS = {
     "majority": lambda c, d: 1.0,
     "linear": lambda c, d: c / d,
 }
+# Not in metrics.csv, which keeps its columns. The experiment uses it, though.
+WEIGHTS = VARIANTS | {"quadratic": lambda c, d: (c / d) ** 2}
 
 
 def hypergraph_modularity(partition, hyperedges, variant):
     """`hyperedges` are collections of different nodes, each of size 2 or more."""
-    weight = VARIANTS[variant]
+    weight = WEIGHTS[variant]
     volume, sizes = Counter(), Counter()
     observed = 0.0
     for nodes in hyperedges:
