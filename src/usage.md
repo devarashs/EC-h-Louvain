@@ -104,7 +104,27 @@ ec-h-louvain score data/partitions/kmeans/partition.json
 
 `src/results/archive_metrics.csv` holds these scores for the partitions of July 2025 in `archive/`.
 
-## 6. Replacements for the Old Scripts
+## 6. Run the Experiment
+
+The experiment runs every arm 30 times on the three datasets, as laid down in [`experiments/PLAN.md`](../experiments/PLAN.md). It does not use `data/` or `results/`. Run it from the repository folder:
+
+```bash
+ec-h-louvain experiment starts       # train the embeddings and cluster them: starts.csv
+ec-h-louvain experiment run louvain  # run Louvain from them, and summarise
+```
+
+It uses four processes. The files go to `experiments/`, or to another folder with `--folder`:
+
+| File | Content |
+|---|---|
+| `starts.csv` | One row per run, embedding and rule for k: the starting clusters, in order of node ID, and the time they took |
+| `<algorithm>/runs.csv` | One row per run and arm: seed, scores and times |
+| `<algorithm>/summary.csv` | Mean, 95% interval, standard deviation and maximum of each arm |
+| `<algorithm>/comparisons.csv` | The planned comparisons, with intervals, p-values and verdicts |
+
+The same seeds give the same files on the same computer, except for the times. On another processor or with other library versions, the embeddings can differ in the last digits, and so can the clusters. `experiment run` can use the committed `starts.csv`, so it does not depend on that. `experiment summary` makes the last two files again from `runs.csv`.
+
+## 7. Replacements for the Old Scripts
 
 | Old command, after `python -m scripts.` | New command, after `ec-h-louvain` |
 |---|---|
