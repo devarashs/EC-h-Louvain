@@ -174,3 +174,7 @@ cython_debug/
 .pypirc
 
 datasets
+
+# Written by the pipeline, or fetched separately (see src/usage.md)
+/src/data/
+/src/h-louvain/

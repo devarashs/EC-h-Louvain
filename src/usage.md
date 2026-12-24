@@ -2,31 +2,50 @@
 
 This guide explains how to set up your environment and run the scripts. What they do and do not implement is listed in the [README](../README.md).
 
-## 1. Create and Activate Conda Environment
+## 1. Install the Dependencies
+
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run this in the repository folder:
 
 ```bash
-conda create -n cde python=3.12.9
-conda activate cde
+uv sync
 ```
 
-## 2. Install Dependencies
+It creates a `.venv` with Python 3.12 and the exact versions from `uv.lock`. You can activate that environment, or put `uv run` in front of each command below, for example `uv run python -m scripts.hypergraph.generate_hypergraph`.
 
-Run every command in this guide from the `src` folder. `requirements.txt` misses two packages and allows versions that no longer work with the scripts, so add these:
+Run every other command in this guide from the `src` folder.
+
+## 2. Get a Dataset
 
 ```bash
-pip install -r requirements.txt kneed seaborn "hypernetx==2.3.5" "pandas<3" "matplotlib<3.9"
+python -m scripts.download_dataset contact-primary-school
 ```
 
-## 3. Prepare the Dataset
+This downloads the dataset, checks it, saves it as `src/data/dataset.txt`, and prints its licence and the papers to cite. The other choices are `contact-high-school` and `senate-bills`.
 
-- Create `src/data/dataset.txt`. It is not included; [DATASETS.md](../DATASETS.md) says where to get the datasets.
-- Write one hyperedge per line, as whole-number node IDs separated by commas.
-- When you switch to another dataset, delete everything else in `src/data` first. The scripts otherwise reuse clusters from the previous dataset.
-- Each run appends rows to the CSV files in `src/results`. The Hyper2Vec script writes six values per row to the five-column `leaderboard.csv`.
+To use your own data, create `src/data/dataset.txt` yourself, with one hyperedge per line, as whole-number node IDs separated by commas.
+
+When you switch to another dataset, delete the whole `src/data` folder first. The scripts otherwise reuse clusters from the previous dataset.
+
+## 3. Get h-Louvain (Optional)
+
+Only the h-Louvain comparison in section 4.3 needs this. The [h-louvain](https://github.com/pawelwm/h-louvain) repository declares no licence, so its code is not included here. To fetch it yourself, at the commit the datasets also come from:
+
+```bash
+git clone https://github.com/pawelwm/h-louvain h-louvain
+git -C h-louvain checkout cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c
+```
 
 ## 4. Run the Pipeline
 
-In all three pipelines, "EC-Louvain" is graph Louvain on the 2-section graph, started from the k-means clusters. `run-test.ps1` runs everything in this section, but does not stop when a step fails.
+To run every step in this section, in order (this needs [PowerShell](https://learn.microsoft.com/powershell/scripting/install/installing-powershell); on Windows you can use `powershell -ExecutionPolicy Bypass -File run-test.ps1`):
+
+```bash
+pwsh run-test.ps1
+```
+
+It skips h-Louvain if you did not fetch it. Each run appends rows to the CSV files in `src/results`.
+
+In all three pipelines, "EC-Louvain" is graph Louvain on the 2-section graph, started from the k-means clusters.
 
 ### 4.1 Hyper2Vec Pipeline
 
@@ -65,17 +84,21 @@ python -m scripts.community-detection.run-ec-louvain_deepwalk
 
 ### 4.3 Pure Algorithm Comparisons
 
-To run h-Louvain without a seed, first put a copy of [h-louvain](https://github.com/pawelwm/h-louvain) in `src/h-louvain` and install `partition-igraph`, which it needs:
+Execute the following script to run pure h-louvain on hyperedges (see section 3 first):
 
 ```bash
 python -m scripts.community-detection.run-h-louvain
+
 ```
 
-To run Louvain on the 2-section graph without a seed:
+Execute the following scripts in order to run pure louvain on hyperedges:
 
 ```bash
 python -m scripts.community-detection.run-louvain
+
 ```
+
+Each script performs a step in the EC-h-Louvain workflow.
 
 ---
 

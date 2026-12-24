@@ -1,6 +1,6 @@
 # Datasets
 
-The committed results use three datasets. The scripts read one of them at a time from `src/data/dataset.txt`, which you have to add yourself. Get the files from the source pages or from the [`datasets` folder of h-louvain](https://github.com/pawelwm/h-louvain/tree/main/datasets), which has them in the format the scripts read (one hyperedge per line, node IDs separated by commas).
+The committed results use three datasets. The scripts read one of them at a time from `src/data/dataset.txt`, which `python -m scripts.download_dataset <name>` fills in from a fixed commit of the [`datasets` folder of h-louvain](https://github.com/pawelwm/h-louvain/tree/cd68d7915dfb295e8a8ac0ef7c2c09524c3c2d8c/datasets), which has them in the format the scripts read (one hyperedge per line, node IDs separated by commas).
 
 | Dataset | File in h-louvain | Nodes | Hyperedges | 2-section edges | Hyperedge sizes |
 |---|---|---|---|---|---|
