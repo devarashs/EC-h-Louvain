@@ -212,6 +212,23 @@ def test_summary_makes_the_planned_comparisons(quick):
     assert (summary, results) == experiment.summarise(rows)
 
 
+def test_unplanned_checks_are_seeded_and_compared_with_no_start():
+    hyperedges = planted()
+    scorer = Scorer("toy", hyperedges)
+    first, second = (experiment.run_unplanned("toy", hyperedges, scorer, 0) for _ in range(2))
+    ignored = TIMES | {"start_seconds"}
+    for a, b in zip(first, second, strict=True):
+        assert {k: v for k, v in a.items() if k not in ignored} == {
+            k: v for k, v in b.items() if k not in ignored
+        }
+    assert len(first) == 4
+    assert {row["start_clusters"] < 40 for row in first if "level-1" in row["arm"]} == {True}
+    planned = [{**row, "arm": "unseeded"} for row in first if "alpha" in row["arm"]]
+    summary = experiment.summarise_unplanned(first, planned)
+    assert len(summary) == 4
+    assert [row["difference"] for row in summary if "alpha" in row["arm"]] == ["0.000000"] * 2
+
+
 def test_rows_survive_the_files(quick, tmp_path):
     _, rows = make_runs()
     experiment._write(tmp_path / "louvain" / "runs.csv", rows)

@@ -40,11 +40,15 @@ def main():
 
     experiment = commands.add_parser("experiment", help="run the experiment of experiments/PLAN.md")
     experiment.add_argument(
-        "step", choices=["starts", "run", "summary"], help="make starting partitions, or use them"
+        "step",
+        choices=["starts", "run", "summary", "unplanned"],
+        help="make starting partitions, or use them",
     )
     experiment.add_argument("algorithm", nargs="?", choices=ALGORITHMS, default="louvain")
     experiment.add_argument("--folder", type=Path, default=Path("experiments"))
-    experiment.add_argument("--runs", type=int, default=30, help="runs per arm, for starts")
+    experiment.add_argument(
+        "--runs", type=int, default=30, help="runs per arm, for starts and unplanned"
+    )
 
     arguments = parser.parse_args()
     try:
@@ -89,6 +93,8 @@ def run(arguments):
 
             if arguments.step == "starts":
                 experiment.write_starts(arguments.folder, arguments.runs)
+            elif arguments.step == "unplanned":
+                experiment.write_unplanned(arguments.folder, arguments.runs)
             elif arguments.step == "run":
                 experiment.write_runs(arguments.folder, arguments.algorithm)
             else:

@@ -60,4 +60,4 @@ The best of the 30 runs of each arm is reported too, because in practice one kee
 
 ## Changes to the plan
 
-None.
+None to the planned runs. Two checks were added after the results were known, and are kept apart in `unplanned/`: h-Louvain from the first level of graph Louvain, and from single nodes with alpha starting at 0.875. They have intervals but no tests.

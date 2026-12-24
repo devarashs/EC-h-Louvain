@@ -4,7 +4,7 @@
 
 Experiments in finding communities in hypergraphs: embed the nodes, cluster the embeddings with k-means, and use the clusters as the starting point for Louvain. This is a personal project for fun, not published research.
 
-> **Status: the idea was tested, and mostly does not work.** Starting Louvain or h-Louvain from embedding clusters, the way this project does it, usually gives worse communities than starting from single nodes. With more starting clusters it helps h-Louvain on one of three datasets. See the [results](#results).
+> **Status: the idea was tested, and mostly does not work.** Starting Louvain or h-Louvain from embedding clusters, the way this project does it, usually gives lower modularity than starting from single nodes. With more starting clusters it helps h-Louvain on one of three datasets, but a much cheaper start does about as well there. See the [results](#results).
 
 ## What is implemented
 
@@ -73,7 +73,11 @@ The one gain does not come from the embedding: the same clusters with shuffled n
 - **The time could be spent otherwise.** One embedding takes as long as 5 to 8 more runs of h-Louvain. Keeping the best of those would give about 0.314 to 0.317 (strict, against 0.322 with clusters) and 0.346 to 0.349 (quadratic, against 0.344 to 0.347). This check was not planned.
 - **It does not find the political parties.** The mean AMI on senate-bills is 0.07 or less in every arm. On no dataset does a start from clusters raise the mean AMI by more than about 0.01, which is within the plan's margin of 0.02.
 
-Limits: the same as above, and p_b and p_c were not tuned. There was no control that starts from another good partition, such as that of graph Louvain, so a cheaper start than an embedding may help as much.
+**A cheap start does about as well.** This check was not planned: it was suggested in review, after the results were known. Starting h-Louvain from the first level of graph Louvain takes about 0.1 seconds instead of an embedding. On senate-bills it scores 0.319 (strict, +0.025 [0.019, 0.030] over no start) and 0.344 (quadratic, +0.007 [0.004, 0.010]). The arms with 30 embedding clusters score 0.322 and 0.344 to 0.347. So a good start helps there, but it does not have to come from an embedding.
+
+**Why the clusters lower the score is not shown for h-Louvain.** Too few starting clusters is a plausible reason, as for graph Louvain. But a start from clusters also changes how h-Louvain works. Its weight alpha moves from graph to hypergraph modularity as the number of communities falls, so it begins at 0 for single nodes, at 0.875 for 30 clusters and at 0.98 or more for 2. Starts from clusters skip most of the phase that follows the graph. A higher alpha alone does not explain the gain on senate-bills: single nodes with alpha starting at 0.875 score 0.283 there (strict), lower than the usual 0.294. This check was not planned either. The rows of both are in [`unplanned/`](experiments/unplanned).
+
+Limits: the same as above, and p_b and p_c were not tuned.
 
 **Compared with the July 2025 runs** of the authors' package, which optimised strict modularity too: contact-primary-school scores 0.464098 in both, and contact-high-school 0.663266 here against 0.663249 there. Those runs used a hand-picked list of values for alpha, and their partitions were not saved, so this only shows that the scores are alike. There is no old h-Louvain run of senate-bills. All rows are in [`h-louvain-strict/`](experiments/h-louvain-strict) and [`h-louvain-quadratic/`](experiments/h-louvain-quadratic).
 

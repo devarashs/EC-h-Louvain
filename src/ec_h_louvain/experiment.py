@@ -208,6 +208,74 @@ def _rounded(value):
     return round(value, 9) if isinstance(value, float) else value
 
 
+# Checks that were not in the plan, made after its results were known
+
+
+def run_unplanned(name, hyperedges, scorer, run):
+    """h-Louvain from the first level of graph Louvain, and from single nodes at a high alpha.
+
+    The first shows what a cheap start does. The second shows whether clusters help only
+    because h-Louvain then starts at a higher alpha: 0.875 is its value for 30 clusters.
+    """
+    graph = two_section_graph(hyperedges, weighted=True)
+    rows = []
+    for algorithm in ("h-louvain-strict", "h-louvain-quadratic"):
+        method = ALGORITHMS[algorithm](hyperedges).method
+        for arm in ("graph-louvain-level-1", "single-nodes-alpha-0.875"):
+            seed = seed_for(name, run, arm, algorithm)
+            started, start, min_alpha = time.perf_counter(), None, 0.875
+            if arm == "graph-louvain-level-1":
+                levels = community_louvain.generate_dendrogram(graph, random_state=seed)
+                start, min_alpha = levels[0], 0.0
+            start_seconds = time.perf_counter() - started
+            partition = method.run(start, seed, min_alpha)
+            seconds = time.perf_counter() - started - start_seconds
+            scores = scorer.score(partition)
+            scores["quadratic_modularity"] = hypergraph_modularity(
+                partition, hyperedges, "quadratic"
+            )
+            rows.append(
+                {
+                    "algorithm": algorithm,
+                    "dataset": name,
+                    "run": run,
+                    "arm": arm,
+                    "seed": seed,
+                    "start_clusters": len(set(start.values())) if start else len(graph),
+                    **{metric: _rounded(scores[metric]) for metric in METRICS},
+                    "start_seconds": round(start_seconds, 3),
+                    "algorithm_seconds": round(seconds, 3),
+                }
+            )
+    return rows
+
+
+def summarise_unplanned(rows, planned):
+    """Differences from the planned `unseeded` arm, with intervals but without tests."""
+    values = defaultdict(list)
+    for row in (*planned, *rows):
+        metric = ALGORITHMS[row["algorithm"]].primary
+        values[row["algorithm"], row["dataset"], row["arm"]].append(float(row[metric]))
+    summary = []
+    for key in dict.fromkeys((row["algorithm"], row["dataset"], row["arm"]) for row in rows):
+        sample, unseeded = values[key], values[*key[:2], "unseeded"]
+        rng = rng_for("unplanned", *key)
+        difference, low, high, _ = comparisons.compare(sample, unseeded, rng, paired=False)
+        summary.append(
+            {
+                **dict(zip(("algorithm", "dataset", "arm"), key)),
+                "metric": ALGORITHMS[key[0]].primary,
+                "runs": len(sample),
+                "mean": f"{np.mean(sample):.6f}",
+                "unseeded": f"{np.mean(unseeded):.6f}",
+                "difference": f"{difference:.6f}",
+                "low": f"{low:.6f}",
+                "high": f"{high:.6f}",
+            }
+        )
+    return summary
+
+
 # Files and processes
 
 
@@ -220,6 +288,12 @@ def _runs_task(task):
     algorithm, name, run, starts = task
     scorer = Scorer.of_dataset(name)
     return run_arms(algorithm, name, clean(parse(datasets.dataset_path(name))), scorer, run, starts)
+
+
+def _unplanned_task(task):
+    name, run = task
+    scorer = Scorer.of_dataset(name)
+    return run_unplanned(name, clean(parse(datasets.dataset_path(name))), scorer, run)
 
 
 def _in_parallel(function, tasks):
@@ -268,6 +342,20 @@ def write_runs(folder, algorithm):
     tasks = [(algorithm, *key, rows) for key, rows in starts.items()]
     _write(folder / algorithm / "runs.csv", _in_parallel(_runs_task, tasks))
     write_summary(folder, algorithm)
+
+
+def write_unplanned(folder, runs=RUNS):
+    """Needs the runs of both h-Louvain algorithms, to compare with."""
+    planned = [
+        row
+        for algorithm in ("h-louvain-strict", "h-louvain-quadratic")
+        for row in _read(folder / algorithm / "runs.csv")
+    ]
+    _fetch_datasets()
+    tasks = [(name, run) for name in datasets.DATASETS for run in range(runs)]
+    rows = _in_parallel(_unplanned_task, tasks)
+    _write(folder / "unplanned" / "runs.csv", rows)
+    _write(folder / "unplanned" / "summary.csv", summarise_unplanned(rows, planned))
 
 
 # Summary

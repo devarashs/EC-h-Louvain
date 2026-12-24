@@ -1,0 +1,13 @@
+algorithm,dataset,arm,metric,runs,mean,unseeded,difference,low,high
+h-louvain-strict,contact-primary-school,graph-louvain-level-1,strict_modularity,30,0.464098,0.464098,0.000000,0.000000,0.000000
+h-louvain-strict,contact-primary-school,single-nodes-alpha-0.875,strict_modularity,30,0.461962,0.464098,-0.002137,-0.004095,-0.000568
+h-louvain-quadratic,contact-primary-school,graph-louvain-level-1,quadratic_modularity,30,0.421439,0.421439,0.000000,0.000000,0.000000
+h-louvain-quadratic,contact-primary-school,single-nodes-alpha-0.875,quadratic_modularity,30,0.421439,0.421439,0.000000,0.000000,0.000000
+h-louvain-strict,contact-high-school,graph-louvain-level-1,strict_modularity,30,0.663266,0.663266,0.000000,0.000000,0.000000
+h-louvain-strict,contact-high-school,single-nodes-alpha-0.875,strict_modularity,30,0.663266,0.663266,0.000000,0.000000,0.000000
+h-louvain-quadratic,contact-high-school,graph-louvain-level-1,quadratic_modularity,30,0.630576,0.630748,-0.000171,-0.000961,0.000713
+h-louvain-quadratic,contact-high-school,single-nodes-alpha-0.875,quadratic_modularity,30,0.631017,0.630748,0.000270,-0.000686,0.001241
+h-louvain-strict,senate-bills,graph-louvain-level-1,strict_modularity,30,0.319021,0.294285,0.024736,0.018594,0.030415
+h-louvain-strict,senate-bills,single-nodes-alpha-0.875,strict_modularity,30,0.283133,0.294285,-0.011152,-0.020087,-0.002045
+h-louvain-quadratic,senate-bills,graph-louvain-level-1,quadratic_modularity,30,0.344408,0.337328,0.007080,0.004045,0.009920
+h-louvain-quadratic,senate-bills,single-nodes-alpha-0.875,quadratic_modularity,30,0.336367,0.337328,-0.000961,-0.004543,0.002509

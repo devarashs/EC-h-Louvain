@@ -113,6 +113,7 @@ ec-h-louvain experiment starts       # train the embeddings and cluster them: st
 ec-h-louvain experiment run louvain  # run Louvain from them, and summarise
 ec-h-louvain experiment run h-louvain-strict
 ec-h-louvain experiment run h-louvain-quadratic
+ec-h-louvain experiment unplanned    # two later checks of h-Louvain, not in the plan
 ```
 
 It uses four processes. The files go to `experiments/`, or to another folder with `--folder`:

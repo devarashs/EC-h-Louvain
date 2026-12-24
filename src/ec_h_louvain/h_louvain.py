@@ -18,6 +18,8 @@ What the paper does not settle, and what this code does:
 - Starting partition (not in the paper): single nodes can leave their starting community
   first, and then whole communities are merged, as in python-louvain. Alpha starts at the
   value that belongs to the number of starting communities, which is 0 for single nodes.
+  A start with few communities therefore skips the phase that follows the graph: with
+  p_b = p_c = 0.5, alpha starts at 0.875 for 30 communities of 294 nodes.
 - The best move is the one with the largest gain. Of equal gains, the community with the
   lowest number wins. Gains below 1e-12 are treated as rounding errors.
 - When nothing improves, alpha becomes 1 and the search goes on from the original nodes.
@@ -208,12 +210,15 @@ class HLouvain:
 
     def _update_alpha(self, num_communities):
         if self.objective.alpha < 1:
-            self.objective.set_alpha(
-                alpha_for(num_communities, len(self.nodes), self.p_b, self.p_c)
-            )
+            alpha = alpha_for(num_communities, len(self.nodes), self.p_b, self.p_c)
+            self.objective.set_alpha(max(alpha, self.min_alpha))
 
-    def run(self, start=None, seed=None):
-        """Return the community of every node. `start` gives each node a first community."""
+    def run(self, start=None, seed=None, min_alpha=0.0):
+        """Return the community of every node. `start` gives each node a first community.
+
+        `min_alpha` is not in the paper. It is for testing what a high first alpha does.
+        """
+        self.min_alpha = min_alpha
         rng = np.random.default_rng(seed)
         if start is None:
             partition = np.arange(len(self.nodes))

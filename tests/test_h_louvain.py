@@ -171,6 +171,19 @@ def test_the_start_limits_the_number_of_communities():
     assert len(set(halves.values())) <= 2
 
 
+def test_min_alpha_lasts_for_one_run(monkeypatch):
+    hyperedges, _ = planted((2, 3, 4))
+    method, alphas = HLouvain(hyperedges), []
+    real = method.objective.set_alpha
+    monkeypatch.setattr(method.objective, "set_alpha", lambda a: (alphas.append(a), real(a)))
+    method.run(seed=1, min_alpha=0.875)
+    assert alphas[1] == 0.875  # After the reset to 0
+    assert alphas[1:] == sorted(alphas[1:])
+    alphas.clear()
+    method.run(seed=1)
+    assert alphas[1] == 0
+
+
 def test_a_start_for_other_nodes_is_refused():
     with pytest.raises(ValueError, match="exactly the nodes"):
         HLouvain([[1, 2], [2, 3]]).run({1: 0, 2: 0})
