@@ -24,6 +24,7 @@ PARTITION = {"1": 0, "2": 0, "3": 1, "4": 1}
         ("majority", 3, 50 / 49 + 1),
         # Exactly two of three nodes: 1 - 13/49 = 36/49 expected, each counting 2/3.
         ("linear", 2 + 2 / 3, 50 / 49 + 13 / 49 + 2 / 3 * 36 / 49),
+        ("quadratic", 2 + 4 / 9, 50 / 49 + 13 / 49 + 4 / 9 * 36 / 49),
     ],
 )
 def test_hypergraph_modularity_by_hand(variant, observed, expected):

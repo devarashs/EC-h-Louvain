@@ -16,7 +16,7 @@ import numpy as np
 
 from ec_h_louvain import comparisons, datasets, walks
 from ec_h_louvain.hypergraph import parse, two_section_graph
-from ec_h_louvain.metrics import Scorer
+from ec_h_louvain.metrics import Scorer, hypergraph_modularity
 
 MASTER_SEED = 2024
 RUNS = 30
@@ -33,6 +33,7 @@ METRICS = [
     "strict_modularity",
     "majority_modularity",
     "linear_modularity",
+    "quadratic_modularity",
     "ami",
     "ari",
 ]
@@ -161,6 +162,7 @@ def run_arms(algorithm, name, hyperedges, scorer, run, starts):
         partition = method.run(start, seed)
         seconds = time.perf_counter() - started
         scores = scorer.score(partition)
+        scores["quadratic_modularity"] = hypergraph_modularity(partition, hyperedges, "quadratic")
         rows.append(
             {
                 "algorithm": algorithm,
