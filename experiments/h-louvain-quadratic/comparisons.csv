@@ -1,0 +1,49 @@
+metric,group,dataset,arm,against,difference,low,high,p,p_holm,verdict
+quadratic_modularity,main,contact-primary-school,deepwalk-silhouette,unseeded,-0.084199,-0.109744,-0.058118,0.0001,0.0006,lower
+quadratic_modularity,main,contact-primary-school,hyper2vec-silhouette,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+quadratic_modularity,main,contact-high-school,deepwalk-silhouette,unseeded,-0.046238,-0.051357,-0.039735,0.0001,0.0006,lower
+quadratic_modularity,main,contact-high-school,hyper2vec-silhouette,unseeded,-0.023679,-0.032796,-0.014650,0.0001,0.0006,lower
+quadratic_modularity,main,senate-bills,deepwalk-silhouette,unseeded,-0.041787,-0.044461,-0.039427,0.0001,0.0006,lower
+quadratic_modularity,main,senate-bills,hyper2vec-silhouette,unseeded,-0.043823,-0.046485,-0.041511,0.0001,0.0006,lower
+quadratic_modularity,other,contact-primary-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.010390,0.004722,0.016642,0.0012,0.0084,higher
+quadratic_modularity,other,contact-primary-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+quadratic_modularity,other,contact-primary-school,deepwalk-k30,deepwalk-k30-shuffled,0.011040,0.006685,0.015682,0.0001,0.0018,higher
+quadratic_modularity,other,contact-primary-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.022360,0.017048,0.028244,0.0001,0.0018,higher
+quadratic_modularity,other,contact-primary-school,hyper2vec-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+quadratic_modularity,other,contact-primary-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.004033,0.001458,0.007078,0.0026,0.0156,higher
+quadratic_modularity,other,contact-high-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.050746,0.039115,0.063063,0.0001,0.0018,higher
+quadratic_modularity,other,contact-high-school,deepwalk-k30,unseeded,0.000615,0.000087,0.001408,0.1165,0.4464,no meaningful difference
+quadratic_modularity,other,contact-high-school,deepwalk-k30,deepwalk-k30-shuffled,0.014569,0.008891,0.021019,0.0001,0.0018,higher
+quadratic_modularity,other,contact-high-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.032177,0.023315,0.041726,0.0001,0.0018,higher
+quadratic_modularity,other,contact-high-school,hyper2vec-k30,unseeded,0.000615,0.000087,0.001495,0.1116,0.4464,no meaningful difference
+quadratic_modularity,other,contact-high-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.010265,0.005224,0.016297,0.0002,0.0020,higher
+quadratic_modularity,other,senate-bills,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.016240,0.006151,0.028114,0.0002,0.0020,higher
+quadratic_modularity,other,senate-bills,deepwalk-k30,unseeded,0.009254,0.005923,0.012404,0.0001,0.0018,higher
+quadratic_modularity,other,senate-bills,deepwalk-k30,deepwalk-k30-shuffled,0.012606,0.008618,0.016575,0.0001,0.0018,higher
+quadratic_modularity,other,senate-bills,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.006832,0.000199,0.015869,0.0816,0.4080,unclear
+quadratic_modularity,other,senate-bills,hyper2vec-k30,unseeded,0.006854,0.003428,0.010126,0.0003,0.0024,higher
+quadratic_modularity,other,senate-bills,hyper2vec-k30,hyper2vec-k30-shuffled,0.012773,0.008252,0.017208,0.0001,0.0018,higher
+ami,main,contact-primary-school,deepwalk-silhouette,unseeded,-0.217032,-0.283671,-0.149448,0.0001,0.0006,lower
+ami,main,contact-primary-school,hyper2vec-silhouette,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,main,contact-high-school,deepwalk-silhouette,unseeded,-0.194419,-0.216601,-0.167479,0.0001,0.0006,lower
+ami,main,contact-high-school,hyper2vec-silhouette,unseeded,-0.098298,-0.137903,-0.058692,0.0001,0.0006,lower
+ami,main,senate-bills,deepwalk-silhouette,unseeded,-0.060983,-0.071532,-0.049959,0.0001,0.0006,lower
+ami,main,senate-bills,hyper2vec-silhouette,unseeded,-0.061764,-0.072387,-0.050508,0.0001,0.0006,lower
+ami,other,contact-primary-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.011586,0.001827,0.022223,0.0294,0.1771,unclear
+ami,other,contact-primary-school,deepwalk-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,other,contact-primary-school,deepwalk-k30,deepwalk-k30-shuffled,0.011801,0.004796,0.019461,0.0038,0.0380,no meaningful difference
+ami,other,contact-primary-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.033297,0.021436,0.046036,0.0001,0.0018,higher
+ami,other,contact-primary-school,hyper2vec-k30,unseeded,0.000000,0.000000,0.000000,1.0000,1.0000,no meaningful difference
+ami,other,contact-primary-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.008919,0.003606,0.015219,0.0047,0.0423,no meaningful difference
+ami,other,contact-high-school,deepwalk-silhouette,deepwalk-silhouette-shuffled,0.014609,0.005136,0.025005,0.0074,0.0592,unclear
+ami,other,contact-high-school,deepwalk-k30,unseeded,0.005218,0.001291,0.010436,0.1161,0.5594,no meaningful difference
+ami,other,contact-high-school,deepwalk-k30,deepwalk-k30-shuffled,0.040105,0.026150,0.055240,0.0001,0.0018,higher
+ami,other,contact-high-school,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,0.029113,0.014086,0.044946,0.0005,0.0065,higher
+ami,other,contact-high-school,hyper2vec-k30,unseeded,0.005218,0.001291,0.010436,0.1119,0.5594,no meaningful difference
+ami,other,contact-high-school,hyper2vec-k30,hyper2vec-k30-shuffled,0.024503,0.013793,0.036464,0.0001,0.0018,higher
+ami,other,senate-bills,deepwalk-silhouette,deepwalk-silhouette-shuffled,-0.014152,-0.028224,-0.002952,0.0253,0.1771,unclear
+ami,other,senate-bills,deepwalk-k30,unseeded,-0.049140,-0.060040,-0.037804,0.0001,0.0018,lower
+ami,other,senate-bills,deepwalk-k30,deepwalk-k30-shuffled,-0.011549,-0.020172,-0.004467,0.0034,0.0374,lower
+ami,other,senate-bills,hyper2vec-silhouette,hyper2vec-silhouette-shuffled,-0.006632,-0.015795,-0.000397,0.0019,0.0228,no meaningful difference
+ami,other,senate-bills,hyper2vec-k30,unseeded,0.010174,-0.008721,0.028833,0.2911,0.8732,unclear
+ami,other,senate-bills,hyper2vec-k30,hyper2vec-k30-shuffled,0.049428,0.032288,0.065648,0.0001,0.0018,higher

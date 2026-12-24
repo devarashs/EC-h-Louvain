@@ -4,7 +4,7 @@
 
 Experiments in finding communities in hypergraphs: embed the nodes, cluster the embeddings with k-means, and use the clusters as the starting point for Louvain. This is a personal project for fun, not published research.
 
-> **Status: preliminary.** The method the project is named after, h-Louvain started from embedding clusters, is **not implemented yet** ([#8](https://github.com/devarashs/EC-h-Louvain/issues/8)). For ordinary graph Louvain, a [planned experiment](#results) found that starting from the clusters does not help, and often hurts.
+> **Status: the idea was tested, and mostly does not work.** Starting Louvain or h-Louvain from embedding clusters, the way this project does it, usually gives worse communities than starting from single nodes. With more starting clusters it helps h-Louvain on one of three datasets. See the [results](#results).
 
 ## What is implemented
 
@@ -13,13 +13,15 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 | Embeddings | Node2Vec and DeepWalk on the 2-section graph (every pair of nodes that share a hyperedge is joined), and a Hyper2Vec-style random walk on the hypergraph itself |
 | Clustering | k-means, with the number of clusters chosen by silhouette score |
 | Seeded Louvain, called "EC-Louvain" here | Ordinary graph Louvain from [python-louvain](https://github.com/taynaud/python-louvain) on the 2-section graph, started from the k-means clusters |
+| Seeded h-Louvain | [Our own h-Louvain](src/ec_h_louvain/h_louvain.py), written from the [paper](https://doi.org/10.1093/comnet/cnae041), which can start from a given partition. Used by the experiment |
 | Louvain baseline | The same library on the 2-section graph, without a seed |
 | h-Louvain baseline | A command that calls an external copy of [h-louvain](https://github.com/pawelwm/h-louvain), without a seed |
 | Scores | Weighted and unweighted graph modularity, strict, majority and linear hypergraph modularity, and agreement with the known labels (AMI and ARI), for every partition |
 
 ## What is not implemented
 
-- **Seeded h-Louvain.** The h-Louvain command passes no starting partition, and every seeded run uses graph Louvain instead.
+- **Seeded h-Louvain as a pipeline step.** The `h-louvain` command still calls the external package, without a starting partition. The project's own version runs in the experiment, or [from Python](src/usage.md#6-run-the-experiment).
+- **The search for h-Louvain's parameters.** The paper tunes p_b and p_c for each hypergraph. Here they are fixed at 0.5.
 - **Convergence measurements.** Only running times are recorded. In the pipeline they leave out the embedding step; the experiment measures it separately.
 - **Fixed seeds in the pipeline.** Each pipeline result is a single run, and Louvain and the random walks have no fixed seed there. The experiment has them.
 
@@ -38,11 +40,42 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 Bold differences are significant (permutation test with Holm's correction, p < 0.001) and not within the margin of 0.005 that the plan calls too small to matter. Agreement with the known labels (AMI) is lower in the same five cases.
 
 - **The number of clusters is the main problem.** The silhouette score often chooses very few clusters, down to 2, and Louvain can merge them but not add any. With 30 clusters instead, no difference in modularity is larger than 0.004.
-- **The embeddings do carry information.** On the two school datasets, their clusters are usually better starts than the same clusters with shuffled nodes. But starting from single nodes is as good or better.
+- **The embeddings do carry information.** On the two school datasets, their clusters are usually better starts than the same clusters with shuffled nodes. But starting from single nodes is about as good, or better.
 - **They cost time.** Training one embedding took 14 to 28 seconds, and one Louvain run about 0.03 to 0.1 seconds.
 - **More starts do not help either.** No embedding arm's best of 30 runs beats the best of 30 runs without a start.
 
 This covers three small datasets, one way to choose k and one set of embedding settings. All rows and comparisons are in [`experiments/louvain/`](experiments/louvain).
+
+### Does starting h-Louvain from the clusters help?
+
+This is the method that the project is named after. **As planned, with k chosen by silhouette score: no.** Over both objectives, it scored lower in 8 of 12 comparisons, the same in 2, higher in 1, and 1 is unclear. The table shows the mean over 30 runs of the modularity that h-Louvain optimises, as above. Bold differences are significant (p < 0.01) and not within the margin of 0.005.
+
+| Objective | Dataset | No start | DeepWalk clusters | Hyper2Vec clusters |
+|---|---|---|---|---|
+| Strict (main) | contact-primary-school | 0.464 | **-0.054** [-0.071, -0.038] | 0.000 [0.000, 0.000] |
+| | contact-high-school | 0.663 | **-0.013** [-0.015, -0.012] | **-0.007** [-0.009, -0.004] |
+| | senate-bills | 0.294 | **+0.009** [0.003, 0.015] | -0.005 [-0.011, -0.001] |
+| Quadratic | contact-primary-school | 0.421 | **-0.084** [-0.110, -0.058] | 0.000 [0.000, 0.000] |
+| | contact-high-school | 0.631 | **-0.046** [-0.051, -0.040] | **-0.024** [-0.033, -0.015] |
+| | senate-bills | 0.337 | **-0.042** [-0.044, -0.039] | **-0.044** [-0.046, -0.042] |
+
+The one gain does not come from the embedding: the same clusters with shuffled nodes do as well (difference 0.002 [-0.010, 0.016]).
+
+**With 30 starting clusters, it helps on senate-bills only.** This was one of the other planned comparisons, not a main one:
+
+| Objective | senate-bills, no start | DeepWalk, 30 clusters | Hyper2Vec, 30 clusters |
+|---|---|---|---|
+| Strict | 0.294 | **+0.027** [0.020, 0.034] | **+0.028** [0.021, 0.034] |
+| Quadratic | 0.337 | **+0.009** [0.006, 0.012] | **+0.007** [0.003, 0.010] |
+
+- **Here the embedding matters**: these arms also beat their shuffled controls, by 0.08 to 0.09 (strict) and 0.013 (quadratic). On the two school datasets, 30 clusters make no meaningful difference.
+- **The best of 30 runs hardly changes**: 0.3289 against 0.3285 (strict), and 0.356 in both cases (quadratic). The clusters make a typical run better, not the best one.
+- **The time could be spent otherwise.** One embedding takes as long as 5 to 8 more runs of h-Louvain. Keeping the best of those would give about 0.314 to 0.317 (strict, against 0.322 with clusters) and 0.346 to 0.349 (quadratic, against 0.344 to 0.347). This check was not planned.
+- **It does not find the political parties.** The mean AMI on senate-bills is 0.07 or less in every arm. On no dataset does a start from clusters raise the mean AMI by more than about 0.01, which is within the plan's margin of 0.02.
+
+Limits: the same as above, and p_b and p_c were not tuned. There was no control that starts from another good partition, such as that of graph Louvain, so a cheaper start than an embedding may help as much.
+
+**Compared with the July 2025 runs** of the authors' package, which optimised strict modularity too: contact-primary-school scores 0.464098 in both, and contact-high-school 0.663266 here against 0.663249 there. Those runs used a hand-picked list of values for alpha, and their partitions were not saved, so this only shows that the scores are alike. There is no old h-Louvain run of senate-bills. All rows are in [`h-louvain-strict/`](experiments/h-louvain-strict) and [`h-louvain-quadratic/`](experiments/h-louvain-quadratic).
 
 ### Earlier single runs
 
@@ -79,4 +112,4 @@ Background reading, not used by the code:
 
 The code is under the [MIT licence](LICENSE). The datasets are not covered by it: the two school contact datasets, from the [SocioPatterns collaboration](http://www.sociopatterns.org), are licensed for non-commercial use only. See [`DATASETS.md`](DATASETS.md) for the terms, citations and acknowledgement.
 
-The external h-louvain repository declares no licence, so its code is not included here.
+The external h-louvain repository declares no licence, so its code is not included here. The version in this repository was written from the paper, without reading that code.

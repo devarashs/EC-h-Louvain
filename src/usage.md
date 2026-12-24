@@ -111,6 +111,8 @@ The experiment runs every arm 30 times on the three datasets, as laid down in [`
 ```bash
 ec-h-louvain experiment starts       # train the embeddings and cluster them: starts.csv
 ec-h-louvain experiment run louvain  # run Louvain from them, and summarise
+ec-h-louvain experiment run h-louvain-strict
+ec-h-louvain experiment run h-louvain-quadratic
 ```
 
 It uses four processes. The files go to `experiments/`, or to another folder with `--folder`:
@@ -123,6 +125,16 @@ It uses four processes. The files go to `experiments/`, or to another folder wit
 | `<algorithm>/comparisons.csv` | The planned comparisons, with intervals, p-values and verdicts |
 
 The same seeds give the same files on the same computer, except for the times. On another processor or with other library versions, the embeddings can differ in the last digits, and so can the clusters. `experiment run` can use the committed `starts.csv`, so it does not depend on that. `experiment summary` makes the last two files again from `runs.csv`.
+
+To run this project's h-Louvain on your own hypergraph, use it from Python. The [module](ec_h_louvain/h_louvain.py) says what comes from the paper and what does not:
+
+```python
+from ec_h_louvain.h_louvain import HLouvain
+
+method = HLouvain([[1, 2, 3], [2, 3], [4, 5, 6], [5, 6], [3, 4]], variant="quadratic")
+method.run(seed=1)  # from single nodes
+method.run(start={1: 0, 2: 0, 3: 0, 4: 1, 5: 1, 6: 1}, seed=1)
+```
 
 ## 7. Replacements for the Old Scripts
 
