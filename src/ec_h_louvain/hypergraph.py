@@ -46,8 +46,8 @@ def two_section_graph(hyperedges, *, weighted):
     return graph
 
 
-def build_hypergraph(input_path):
-    hypergraph = create(parse(input_path))
+def build_hypergraph():
+    hypergraph = create(parse(files.DATASET))
     # HyperNetX sorts the hyperedges. Later steps depend on that order.
     files.save_pickle(hypergraph.incidence_dict, files.HYPERGRAPH)
     plots.draw_bipartite(hypergraph, files.HYPERGRAPH.with_name("hypergraph_bipartite.png"))

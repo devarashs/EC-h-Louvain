@@ -29,8 +29,6 @@ def choose_k(vectors, method, plot_path):
     silhouettes = [silhouette_score(vectors, model.labels_) for model in models]
 
     best = int(np.argmax(silhouettes))
-    if method == "node2vec":
-        best += 1  # Known bug, see #5: one more cluster than the best score suggests.
     elbow = None
     if method != "hyper2vec":
         elbow = KneeLocator(list(ks), inertias, curve="convex", direction="decreasing").elbow
@@ -62,12 +60,10 @@ def cluster(method):
     clustering_time = time.time() - clustering_started
     partition = {node: int(label) for node, label in zip(nodes, model.labels_)}
     Scorer.of_pipeline().record(f"kmeans {method}", partition)
+    files.save_seed(partition, method)
     sizes = {label: int((model.labels_ == label).sum()) for label in partition.values()}
 
     if method == "hyper2vec":
-        # Earlier files stay in the folder, and all of them become seeds. See #5.
-        now = files.timestamp()
-        files.save_json(partition, folder / f"hyper2vec_kmeans_partition_{now}.json")
         metadata = {
             "inertia": model.inertia_,
             "silhouette_score": silhouette_score(vectors, model.labels_),
@@ -80,11 +76,8 @@ def cluster(method):
             "total_nodes": len(nodes),
             "embedding_dimension": vectors.shape[1],
         }
-        files.save_json(metadata, folder / f"hyper2vec_kmeans_metadata_{now}.json")
+        files.save_json(metadata, folder / "metadata.json")
     else:
-        files.save_json(partition, folder / "partition.json", indent=None)
-        # The labels are in the order of the embeddings, without node IDs. See #5.
-        np.save(folder / "cluster_labels.npy", model.labels_)
         summary = {"num_clusters": k, "cluster_sizes": sizes, "total_nodes": len(nodes)}
         files.save_json(summary, folder / "cluster_summary.json")
         # This scores the clusters on a graph made from the same embeddings, so it

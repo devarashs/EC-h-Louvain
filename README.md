@@ -27,13 +27,15 @@ Experiments in finding communities in hypergraphs: embed the nodes, cluster the 
 
 New runs score every partition in the same ways in `results/metrics.csv`; compare methods there. [`archive_metrics.csv`](src/results/archive_metrics.csv) has those scores for the saved partitions of July 2025.
 
-The other files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). Known problems:
+The other files in [`src/results/`](src/results) come from single runs on 6 July 2025 on the datasets in [`DATASETS.md`](DATASETS.md). They were made before several bugs were fixed. Known problems:
 
 - **Scores in `leaderboard.csv` cannot be compared across methods.** Its `Modularity` column mixes three scores: modularity of the unweighted 2-section graph (Node2Vec, DeepWalk, Louvain), of the weighted 2-section graph (Hyper2Vec), and h-Louvain's own hypergraph modularity.
 - **The `hypergraph_modularity` column of the Hyper2Vec results is misnamed.** It is ordinary modularity of the weighted 2-section graph.
 - **Seeding shows no gain where it can be compared.** On the unweighted graph, plain Louvain equals the best seeded run on contact-primary-school (0.284) and beats it on contact-high-school (0.582 against 0.576). There is no unseeded run for senate-bills.
-- **Some seeds are wrong.** Several Hyper2Vec rows start from clusters computed for a different dataset, and the `cluster_labels.npy` rows assign clusters to the wrong nodes ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
-- **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting, and picks one cluster more than the silhouette score suggests.
+- **Some seeds were wrong.** Several Hyper2Vec rows started from clusters computed for a different dataset, the `cluster_labels.npy` rows gave clusters to the wrong nodes, and Node2Vec used one cluster too many. The code no longer does this ([#5](https://github.com/devarashs/EC-h-Louvain/issues/5)).
+- **The Node2Vec arm is close to a second DeepWalk run.** It uses the default p = q = 1, which is DeepWalk's setting.
+
+A small check after the fixes gave the same picture: none of the 19 embeddings kept in this repository's history led to a higher score than the best of 40 unseeded runs, on the score that Louvain optimises. The full experiment is still to be done ([#7](https://github.com/devarashs/EC-h-Louvain/issues/7)).
 
 ## Running it
 

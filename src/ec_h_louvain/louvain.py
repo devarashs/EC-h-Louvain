@@ -1,12 +1,10 @@
 """Find communities with Louvain, with and without a starting partition."""
 
-import json
 import sys
 import time
 
 import community as community_louvain
 import networkx as nx
-import numpy as np
 
 from ec_h_louvain import files, plots
 from ec_h_louvain.hypergraph import parse, two_section_graph
@@ -37,22 +35,6 @@ def weighted_modularity(partition, hypergraph):
     return modularity / total
 
 
-def load_seeds(folder, node_type):
-    """Yield the name and content of every partition file in a k-means folder.
-
-    Known bugs, see #5: files from earlier runs and other datasets are included,
-    and .npy labels are given to nodes 0, 1, 2... instead of the nodes they are for.
-    """
-    for path in sorted(folder.iterdir()):
-        if "summary" in path.name or "metadata" in path.name:
-            continue
-        if path.suffix == ".npy":
-            yield path.name, {i: int(label) for i, label in enumerate(np.load(path))}
-        elif path.suffix == ".json":
-            partition = json.loads(path.read_text())
-            yield path.name, {node_type(node): label for node, label in partition.items()}
-
-
 def leaderboard(algorithm, is_partition, nodes, edges, modularity, **extra):
     row = {
         "Algorithm": algorithm,
@@ -66,7 +48,7 @@ def leaderboard(algorithm, is_partition, nodes, edges, modularity, **extra):
 
 
 def run_seeded(method):
-    """Run Louvain once from every k-means partition of a method."""
+    """Run Louvain from the k-means partition of a method."""
     started = time.time()
     if method == "hyper2vec":
         hypergraph = files.load_pickle(files.HYPERGRAPH)
@@ -75,78 +57,68 @@ def run_seeded(method):
     else:
         graph, node_type = files.load_pickle(files.TWO_SECTION_GRAPH), int
     nodes, edges = graph.number_of_nodes(), graph.number_of_edges()
-    plot_folder = files.PLOTS / f"ec_louvain_{method}"
 
-    scorer = Scorer.of_pipeline()
-    best, best_score = None, -1
-    for seed_name, seed in load_seeds(files.KMEANS_FOLDERS[method], node_type):
-        for node in graph:
-            seed.setdefault(node, 0)  # Hides seeds that belong to other nodes, see #5.
-        clustering_started = time.time()
-        partition = community_louvain.best_partition(graph, partition=seed)
-        clustering_time = time.time() - clustering_started
-        score = modularity = community_louvain.modularity(partition, graph)
+    seed_name = files.seed_path(method).name
+    seed = {node_type(node): label for node, label in files.load_seed(method).items()}
+    missing = set(graph) - set(seed)
+    if missing:
+        sys.exit(f"Error: {files.seed_path(method)} has no cluster for {len(missing)} nodes")
 
-        now = files.timestamp()
-        num_clusters = len(set(partition.values()))
-        if method == "hyper2vec":
-            # The seed's name keeps runs within the same second apart.
-            name = f"ec_louvain_hyper2vec_result_{seed_name}_{now}"
-            files.save_json(partition, files.PARTITIONS / f"{name}.json")
-            plots.draw_partition(graph, partition, plot_folder / f"{name}.png", seed_name)
-            score = weighted_modularity(partition, hypergraph)
-            algorithm = f"ec_louvain_hyper2vec_{seed_name}"
-            # One column more than the other rows of the leaderboard have.
-            leaderboard(algorithm, "Yes", nodes, edges, modularity, Hypergraph_Modularity=score)
-            files.append_result(
-                "hyper2vec_ec_louvain_detailed.csv",
-                {
-                    "algorithm": algorithm,
-                    "dataset": files.HYPERGRAPH.name,
-                    "num_clusters": num_clusters,
-                    "graph_modularity": modularity,
-                    "hypergraph_modularity": score,
-                    "clustering_time": clustering_time,
-                    "total_runtime": time.time() - started,
-                    "num_nodes": nodes,
-                    "num_edges": edges,
-                    "num_hyperedges": len(hypergraph),
-                    "initial_partition": seed_name,
-                    **files.date_and_time(),
-                },
-            )
-        else:
-            files.save_json(partition, files.PARTITIONS / f"ec_louvain_result_{seed_name}_{now}.json")
-            label = {"node2vec": "Node2Vec+kmeans", "deepwalk": "deepwalk+kmeans"}[method]
-            leaderboard("EC-Louvain", label, nodes, edges, modularity)
-            files.append_result(
-                "louvain_scores.csv",
-                {
-                    "algorithm": f"ec_louvain_{seed_name}-{method}",
-                    "dataset": files.TWO_SECTION_GRAPH.name,
-                    "num_clusters": num_clusters,
-                    "modularity": modularity,
-                    "clustering_time": clustering_time,
-                    "total_runtime": time.time() - started,
-                    "num_nodes": nodes,
-                    "num_edges": edges,
-                    "initial_partition": seed_name,
-                    **files.date_and_time(),
-                },
-            )
-        scorer.record(f"ec-louvain {method} from {seed_name}", partition)
-        print(f"{seed_name}: {num_clusters} communities, modularity {modularity:.4f}")
-        if score > best_score:
-            best, best_score = partition, score
+    clustering_started = time.time()
+    partition = community_louvain.best_partition(graph, partition=seed)
+    clustering_time = time.time() - clustering_started
+    modularity = community_louvain.modularity(partition, graph)
 
-    if best is None:
-        sys.exit(f"Error: no partitions in {files.KMEANS_FOLDERS[method]}. Run kmeans first.")
+    now = files.timestamp()
+    plot = files.PLOTS / f"ec_louvain_{method}" / f"ec_louvain_{method}_{now}.png"
+    plots.draw_partition(graph, partition, plot, f"EC-Louvain, {method}")
+    num_clusters = len(set(partition.values()))
     if method == "hyper2vec":
-        files.save_json(best, files.PARTITIONS / "ec_louvain_hyper2vec_best_partition.json")
-    else:
-        plots.draw_partition(
-            graph, best, plot_folder / f"ec_louvain_best_{files.timestamp()}.png", f"EC-Louvain, {method}"
+        files.save_json(
+            partition, files.PARTITIONS / f"ec_louvain_hyper2vec_result_partition_{now}.json"
         )
+        from_hyperedges = weighted_modularity(partition, hypergraph)
+        algorithm = f"ec_louvain_hyper2vec_{seed_name}"
+        # One column more than the other rows of the leaderboard have.
+        leaderboard(algorithm, "Yes", nodes, edges, modularity, Hypergraph_Modularity=from_hyperedges)
+        files.append_result(
+            "hyper2vec_ec_louvain_detailed.csv",
+            {
+                "algorithm": algorithm,
+                "dataset": files.HYPERGRAPH.name,
+                "num_clusters": num_clusters,
+                "graph_modularity": modularity,
+                "hypergraph_modularity": from_hyperedges,
+                "clustering_time": clustering_time,
+                "total_runtime": time.time() - started,
+                "num_nodes": nodes,
+                "num_edges": edges,
+                "num_hyperedges": len(hypergraph),
+                "initial_partition": seed_name,
+                **files.date_and_time(),
+            },
+        )
+    else:
+        files.save_json(partition, files.PARTITIONS / f"ec_louvain_result_{seed_name}_{now}.json")
+        label = {"node2vec": "Node2Vec+kmeans", "deepwalk": "deepwalk+kmeans"}[method]
+        leaderboard("EC-Louvain", label, nodes, edges, modularity)
+        files.append_result(
+            "louvain_scores.csv",
+            {
+                "algorithm": f"ec_louvain_{seed_name}-{method}",
+                "dataset": files.TWO_SECTION_GRAPH.name,
+                "num_clusters": num_clusters,
+                "modularity": modularity,
+                "clustering_time": clustering_time,
+                "total_runtime": time.time() - started,
+                "num_nodes": nodes,
+                "num_edges": edges,
+                "initial_partition": seed_name,
+                **files.date_and_time(),
+            },
+        )
+    Scorer.of_pipeline().record(f"ec-louvain {method}", partition)
+    print(f"{num_clusters} communities, modularity {modularity:.4f}")
 
 
 def run_unseeded():

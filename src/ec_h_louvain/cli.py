@@ -16,8 +16,7 @@ def main():
 
     download = commands.add_parser("download", help="download a dataset to data/dataset.txt")
     download.add_argument("name", choices=datasets.DATASETS)
-    hypergraph = commands.add_parser("hypergraph", help="read data/dataset.txt")
-    hypergraph.add_argument("--input", default=files.DATASET, help="read this file instead")
+    commands.add_parser("hypergraph", help="read data/dataset.txt")
     commands.add_parser("two-section", help="build the unweighted 2-section graph")
     for name, text in (
         ("embed", "turn the nodes into vectors"),
@@ -40,7 +39,7 @@ def main():
         run(arguments)
     except FileNotFoundError as error:
         sys.exit(f"Error: {error.filename} not found. Run the earlier steps first, see usage.md.")
-    except (datasets.DatasetError, ValueError) as error:
+    except (datasets.DatasetError, files.StaleFileError, ValueError) as error:
         sys.exit(f"Error: {error}")
 
 
@@ -53,7 +52,7 @@ def run(arguments):
             from ec_h_louvain import hypergraph
 
             if arguments.command == "hypergraph":
-                hypergraph.build_hypergraph(arguments.input)
+                hypergraph.build_hypergraph()
             else:
                 hypergraph.build_two_section_graph()
         case "embed":

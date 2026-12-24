@@ -1,5 +1,5 @@
 {
 "calls": [{"call": "Node2Vec", "graph": "3e5805e73b1be9ba71644951fd6443a6d3debe3354e38c66424adab2a3379c78", "options": {"dimensions": 128, "walk_length": 30, "num_walks": 200, "p": 1, "q": 1, "weight_key": "weight", "workers": 4, "sampling_strategy": null, "quiet": false, "temp_folder": null, "seed": null}}, {"call": "Node2Vec.fit", "options": {"window": 10, "min_count": 1, "batch_words": 4}}],
-"files": ["data/vectors/node2vec/node2vec_embeddings.pickle", "data/vectors/node2vec/node2vec_model.model"],
+"files": ["data/vectors/node2vec/node2vec_embeddings.pickle", "data/vectors/node2vec/node2vec_embeddings.pickle.dataset", "data/vectors/node2vec/node2vec_model.model"],
 "data/vectors/node2vec/node2vec_embeddings.pickle": ["10", "2", "8", "9", "4", "6", "1", "5", "19", "12", "13", "16", "18", "15", "17", "14", "20", "11", "7", "24", "26", "27", "29", "25", "28", "30", "21", "23", "22", "32", "34", "35", "33", "36", "31", "39", "38", "37", "40", "3"]
 }
